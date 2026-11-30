@@ -3902,8 +3902,40 @@ msgid "· {url} read from the working tree: the commit in the URL is not in that
 msgstr "· {url} lido da árvore de trabalho: o commit da URL não está naquela pasta"
 
 #: tools/kg_trace.py
-msgid "· {page} declares projection_of but cites no id between backticks: nothing was checked"
-msgstr "· {page} declara projection_of mas não cita id entre crases: nada foi conferido"
+msgid "· {page} declares projection_of or kg: but cites no id between backticks: nothing was checked"
+msgstr "· {page} declara projection_of ou kg: mas não cita id entre crases: nada foi conferido"
+
+#: tools/kg_trace.py
+msgid "· {page}  kg: {kg} names no graph that reads: the page is not checked against it"
+msgstr "· {page}  kg: {kg} não nomeia um grafo que se lê: a página não é conferida contra ele"
+
+#: tools/kg_trace.py
+msgid "· {page}  `{id}` is in no graph of its kg: (a warning: only projection_of fails)"
+msgstr "· {page}  `{id}` não está em nenhum grafo do kg: dela (aviso: só o projection_of reprova)"
+
+#: tools/kg_trace.py
+msgid "· {page}  kg: names {graphs}, which projection_of does not list: projection_of rules"
+msgstr "· {page}  o kg: nomeia {graphs}, que o projection_of não lista: vale o projection_of"
+
+#: tools/kg_trace.py
+msgid "· {count} of those page(s) declare the projection by kg: only: there, nothing fails"
+msgstr "· {count} dessa(s) página(s) declara(m) a projeção só pelo kg: — ali nada reprova"
+
+#: tools/kg_trace.py
+msgid "· {page}  kg: page not checked: {reason}"
+msgstr "· {page}  página do kg: não conferida: {reason}"
+
+#: tools/kg_trace.py
+msgid "the front matter does not read ({error})"
+msgstr "o frontmatter não se lê ({error})"
+
+#: tools/kg_trace.py
+msgid "the page is not UTF-8"
+msgstr "a página não é UTF-8"
+
+#: tools/kg_trace.py
+msgid "projection_ignore is a list of text, and projection_faithful is true or false"
+msgstr "o projection_ignore é uma lista de texto, e o projection_faithful é true ou false"
 
 #: tools/kg_query.py
 msgid "  (the node is a {kind}, not a decision)"

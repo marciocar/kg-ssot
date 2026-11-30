@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:b6622106aa8c7e28 -->
+<!-- translation-of: ADOPTING.md sha256:1f37fce4dcebfa93 -->
 # Adotar o contrato KG-SSOT
 
 [English](ADOPTING.md) | **Português (Brasil)**
@@ -461,6 +461,20 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.59.0` para a `kg-ssot-v4.60.0`, nada é obrigatório: o contrato (v4.30) e os vereditos são os mesmos, o
+vendor não traz arquivo novo, o gate não imprime aviso novo, e não há dívida a aceitar na catraca. É mudança de
+ferramenta, o candidato 15 da decisão da v5 (manual, capítulo 5). O `kg_trace projection` passa a ler a chave `kg:` de
+uma migalha ou de um resumo como a declaração da sua projeção: a página com `kg:` e sem `projection_of`, que a varredura
+pulava, é conferida e conta em `kg_pages`. Nada nela reprova, então o rc não muda: o id que não resolve em nenhum grafo
+do `kg:` vai a `kg_missing`, o `kg:` que não nomeia um grafo que se lê vai a `kg_unresolved`, o grafo do `kg:` que o
+`projection_of` não lista vai a `kg_mismatch`, e a página que só o `kg:` traz e que não se lê (o frontmatter que não se
+lê ou o corpo fora de UTF-8), ou que tem o `projection_ignore` ou o `projection_faithful` malformado, vai a
+`kg_broken`, todos avisos. Medido em 2026-11-30, rc 0 antes e depois: no primeiro adotante, no commit daquele dia, 1 página conferida antes
+e 174 depois; neste repositório, 48 e 73. As páginas novas também alimentam `elsewhere`, `outside`, `uncited` e
+`superseded_cited`. As cinco chaves são aditivas na `kg-ssot.projection/1`; se você valida a saída contra a sua cópia do
+`spec/projection.schema.json`, que tem `additionalProperties: false`, atualize a cópia, como no `superseded_cited` da
+4.46.0. Para a página reprovar no id que falta, declare `projection_of`.
 
 Da `kg-ssot-v4.58.0` para a `kg-ssot-v4.59.0`, entra o contrato v4.30, só SHOULD: nenhum grafo que passava reprova, e
 nenhum veredito MUST muda. É um aviso do leitor da decisão da v5 (manual, capítulo 4). `integrity.inverted-supports`

@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/04-contract.md sha256:5523f69c2d56fcd9 -->
+<!-- translation-of: docs/manual/04-contract.md sha256:41214ed10b31bef3 -->
 # 4. O contrato
 
 [English](../04-contract.md) | **Português (Brasil)**
@@ -185,6 +185,7 @@ rótulo de versão próprio (v4.4 na 4.11.0, v4.5 na 4.12.0, v4.6 na 4.13.0, v4.
 | 4.29 | Contrato v4.15, sem mudança. O extra `rdf` lê a exportação PROV, e o `kg_prov_export.py --full` exporta o documento inteiro; na 4.29.1, a ponta de aresta malformada vai como literal |
 | 4.30 | Contrato v4.15, sem mudança. A skill de agente (`skills/kg-ssot/`, formato Agent Skills) e o marketplace de plugin do Claude Code |
 | 4.31 | Contrato v4.15, sem mudança. O site de documentação e a demo, publicados só no repositório público (`mirror_only`); na 4.31.1, o site renderiza os blocos de código |
+| 4.60 | Contrato v4.30, sem mudança. O `kg_trace projection` lê a chave `kg:` de uma migalha ou de um resumo como a declaração da sua projeção, da decisão da v5 (o candidato 15): a página é conferida e conta em `kg_pages`, e nada nela reprova (`kg_missing`, `kg_unresolved`, `kg_mismatch` e `kg_broken` são avisos) |
 | 4.59 | Contrato v4.30, só SHOULD: `integrity.inverted-supports` (uma aresta `SUPPORTS` de uma `claim`, `decision`, `rule` ou `policy` para uma `evidence` do mesmo grafo), da decisão da v5; a aresta entre grafos não é julgada, e não é dívida trazida pelo contrato no gate do adotante |
 | 4.58 | Contrato v4.29, só SHOULD: `integrity.answered-question-open` (a `question` pendente que um nó assentado `SUPERSEDES`, ou que uma `decision` `done` `SUPPORTS` ou `TRACES_TO`) e `integrity.trace-not-a-path` (um `trace` com comando ou prosa no lugar de caminho, URL ou nó), da decisão da v5; o segundo é dívida trazida pelo contrato no gate do adotante |
 | 4.57 | Contrato v4.27, só SHOULD: o sinônimo condicional do `x_term`, `scope.level: condition` com `scope.when` (condições `{field, equals}` que valem todas), e o órgão emissor como a condição `issuer`; `form.misplaced.node.x_term.labels.scope.when` e `integrity.term-condition-field-duplicate`; o `kg_vocab.py lookup --when` e o `when` no `kg_terms` do MCP |

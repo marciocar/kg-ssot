@@ -461,6 +461,20 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.59.0` to `kg-ssot-v4.60.0`, nothing is required: the contract (v4.30) and the verdicts are the same,
+the vendor brings no new file, the gate prints no new notice, and there is no ratchet debt to accept. It is a tool
+change, candidate 15 of the v5 decision (manual, chapter 5). `kg_trace projection` now reads the `kg:` key of a note or a
+summary as the declaration of its projection: a page with `kg:` and no `projection_of`, which the scan used to skip, is
+checked and counted in `kg_pages`. Nothing on it fails, so the rc does not change: an id that resolves in no graph of the
+`kg:` goes to `kg_missing`, a `kg:` that names no graph that reads goes to `kg_unresolved`, a graph of the `kg:` that
+`projection_of` does not list goes to `kg_mismatch`, and a page that only `kg:` brings in and that does not read (a front
+matter that does not read or a body that is not UTF-8), or that has a malformed `projection_ignore` or
+`projection_faithful`, goes to `kg_broken`, all warnings. Measured on 2026-11-30, rc 0 before and after: on the first adopter, at its commit of that
+day, 1 page checked before and 174 after; in this repository, 48 and 73. The new pages also feed `elsewhere`, `outside`,
+`uncited` and `superseded_cited`. The five keys are additive in `kg-ssot.projection/1`; if you validate the output
+against your own copy of `spec/projection.schema.json`, which has `additionalProperties: false`, update the copy, as
+with `superseded_cited` in 4.46.0. To make a page fail on a missing id, declare `projection_of`.
+
 From `kg-ssot-v4.58.0` to `kg-ssot-v4.59.0`, contract v4.30 comes in, SHOULD only: no graph that passed fails, and no
 MUST verdict changes. One reader warning from the v5 decision (manual, chapter 4). `integrity.inverted-supports` warns on
 a `SUPPORTS` edge of the `edges` list that leaves a `claim`, `decision`, `rule` or `policy` and reaches an `evidence` of

@@ -10,6 +10,36 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.60.0] - 2026-11-30
+
+Sem mudança de contrato (segue o v4.30) e sem mudança de veredito: o candidato 15 da decisão da v5, o segundo do lote
+final, como mudança de ferramenta do `kg_trace.py projection`, como toda mudança do checador de projeção desde a 4.35.0.
+O contrato do `.kg.yaml` não muda, a suíte de conformidade não muda (879 casos), o `strict-1` não muda, e não há
+`strict-2`.
+
+- **`kg_trace projection`: a página com `kg:` declara a projeção.** A chave `kg:` de uma migalha ou de um resumo, que
+  diz de que grafo ele nasceu, é lida como `projection_of` daquele grafo: a página com `kg:` e sem `projection_of` é
+  conferida, e conta em `kg_pages`. Vale um caminho, uma lista, ou um caminho seguido de comentário (`caminho — por
+  quê`): os pedaços que terminam em `.kg.yaml` ou `.kg.json`, caminho ou URL, são os grafos (aspas, parênteses, link
+  Markdown e pontuação final são cortados), e o resto é comentário, inclusive outra URL. Ali nada reprova, para o que
+  passava seguir passando: o id que não resolve em nenhum grafo vai a `kg_missing`, e o `kg:` que não nomeia um grafo
+  que se lê vai a `kg_unresolved`, os dois avisos. Na varredura, a página que só o `kg:` traz, e que o checador pulava,
+  nunca dá rc 2: o frontmatter que não se lê (um comentário com `: `, por exemplo), o corpo fora de UTF-8, ou o
+  `projection_ignore` ou o `projection_faithful` malformado vão a `kg_broken`, aviso, e a página não é conferida; a
+  revisão separada pegou essa regressão antes do merge. Com as duas chaves, vale o `projection_of`, e o grafo do `kg:`
+  que ele não lista vai a `kg_mismatch` (aviso). O `projection_faithful` só vale com `projection_of`. As cinco chaves são
+  aditivas na `kg-ssot.projection/1`, fora do `required`; o consumidor que valida contra uma cópia velha do schema, com
+  `additionalProperties: false`, tem de atualizá-la, como no `superseded_cited` da 4.46.0.
+- **Medido em 2026-11-30, antes e depois.** No primeiro adotante, no commit atual: 1 página conferida antes (pelo
+  `projection_of`), 174 depois (173 só pelo `kg:`), 132 ids em `kg_missing` em 54 páginas, 8 `kg:` que não resolvem,
+  rc 0 antes e depois. Neste repositório: 48 páginas antes, 73 depois (25 só pelo `kg:`), 5 ids em `kg_missing` e 3 em
+  `kg_unresolved`, rc 0 antes e depois. Nenhuma página dos dois tem um `kg:` fora do seu `projection_of`. As páginas novas também alimentam `elsewhere`,
+  `outside`, `uncited` e `superseded_cited`: neste repositório o `elsewhere` vai de 1 a 63 e o `superseded_cited` de 14
+  a 28, e no primeiro adotante o `superseded_cited` vai de 0 a 36; toda entrada nova vem de página nova, e o rc não
+  muda. É
+  heurística: um nome entre crases que não é nó (uma variável de ambiente) também cai em `kg_missing`; liste-o no
+  `projection_ignore`, ou declare `projection_of` para a página reprovar no id que falta.
+
 ## [4.59.0] - 2026-11-30
 
 Contrato v4.30, só SHOULD: nenhum grafo que passava reprova, e nenhum veredito MUST muda. Um aviso do leitor da
