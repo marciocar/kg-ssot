@@ -10,6 +10,35 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.59.0] - 2026-11-30
+
+Contrato v4.30, só SHOULD: nenhum grafo que passava reprova, e nenhum veredito MUST muda. Um aviso do leitor da
+decisão da v5 (o candidato 7, o primeiro do lote final: 7, 15, 11 e 4, uma minor cada), nos dois leitores; o
+`strict-1` não muda, e não há `strict-2`.
+
+- **Contrato v4.30: a seta invertida.** O `integrity.inverted-supports` avisa na aresta `SUPPORTS` da lista `edges`
+  que sai de uma afirmação (`claim`, `decision`, `rule` ou `policy`) e chega a uma `evidence` do mesmo grafo. A
+  direção do contrato é a evidência apoiar a afirmação (`evidence SUPPORTS claim`): troque `from` e `to`, ou, quando a
+  afirmação só levou à medição, diga isso com `TRACES_TO` saindo da evidência. Um aviso por aresta, no lugar da
+  aresta, porque é a aresta que se conserta. O conjunto de tipos de afirmação é o da medição da
+  v5, sem o `hypothesis`, que não está no enum de `node_type`; `question`, `entity`, `artifact`, `invariant`, `state`
+  e `event` não são julgados. Medido em 2026-11-30: 47 arestas no core, no commit fixado (os 46 e
+  47 da medição da v5), e 9 arestas em 4 grafos deste repositório fora das fixtures da suíte de conformidade, todas saindo de uma `claim`. Lidas as 9 à mão: uma é
+  caso sintético, e em 7 a `evidence` é um agregado (o resumo de uma rodada de pesquisa, ou a evidência que uma claim de
+  «superação» reafirma), e em uma é uma objeção que a claim alimenta; ali o conserto pode ser outra aresta, não a troca.
+  É heurística, e por isso fica aviso.
+- **Limite declarado: a aresta entre grafos.** A aresta das `external_edges`, ou a que tem o alvo em outro arquivo, não
+  é julgada: o leitor lê um arquivo só e não conhece o `node_type` do nó em outro grafo. A seta invertida entre grafos
+  segue passando.
+- **O que o seu gate vê.** O contrato SHOULD muda, então o gate imprime uma vez o aviso `· identity`, e o
+  `kg_gate.py --update` grava a identidade nova. O `integrity.inverted-supports` depende do `node_type` das duas pontas
+  da aresta, e o hash do nó vê a aresta, mas não o tipo do nó do outro lado; por isso fica fora da `INHERIT_SINCE`
+  (como o `integrity.answered-question-open` no v4.29; o v4.30 vai na `INHERIT_NONE`): onde ele aparecer, vire a seta
+  ou aceite a dívida com o motivo, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression
+  "contract v4.30: inverted SUPPORTS edges"`. Um grupo novo na suíte, `latest/integrity/inverted/`, e um caso antigo
+  (`latest/integrity/references/valid-chain.kg.yaml`) que passa a levar também o aviso novo: a suíte vai de 866 a 879
+  casos.
+
 ## [4.58.0] - 2026-11-29
 
 Contrato v4.29, só SHOULD: nenhum grafo que passava reprova, e nenhum veredito MUST muda. Dois avisos do leitor da

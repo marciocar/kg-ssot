@@ -1284,7 +1284,11 @@ def _canon(node):
 # vê o carimbo, o meta, as arestas declaradas em outro grafo nem o conteúdo do trace: um código que dependa deles seria
 # herdado sem o nó estar intacto de fato). A versão de contrato sem código SHOULD novo vai em INHERIT_NONE, para que o
 # teste de cobertura lembre de toda versão nova (test_toda_versao_do_contrato_esta_numa_das_duas_tabelas).
-INHERIT_NONE = ()
+# v4.30: o integrity.inverted-supports fica de fora pelo critério, como o answered-question-open do v4.29: depende do
+# node_type dos DOIS nós da aresta, e o hash do nó vê a aresta, mas não o tipo do nó do outro lado. A claim intacta
+# cuja SUPPORTS passa a avisar porque o alvo virou evidence compara como antes (PIOROU com aceite). Sem código novo na
+# tabela, a versão vai aqui.
+INHERIT_NONE = ("4.30",)
 INHERIT_SINCE = {
     "form.enum.node.x_valid_from_status": "4.28",
     "integrity.web-evidence-without-valid-from": "4.28",

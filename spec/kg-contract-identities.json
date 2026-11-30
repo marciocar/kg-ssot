@@ -262,6 +262,14 @@
       "tags": [
         "kg-ssot-v4.57.0"
       ]
+    },
+    {
+      "contract": "kg-contract-v4.schema.json",
+      "contract_sha256": "078ff616e1b024f54afd39eb0dd8b46ca268ea900c6b3ff3aa3ee0a0f42fd6b1",
+      "contract_version": "4.29",
+      "tags": [
+        "kg-ssot-v4.58.0"
+      ]
     }
   ]
 }

@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:18f6e64cc45bb49a -->
+<!-- translation-of: ADOPTING.md sha256:b6622106aa8c7e28 -->
 # Adotar o contrato KG-SSOT
 
 [English](ADOPTING.md) | **Português (Brasil)**
@@ -461,6 +461,17 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.58.0` para a `kg-ssot-v4.59.0`, entra o contrato v4.30, só SHOULD: nenhum grafo que passava reprova, e
+nenhum veredito MUST muda. É um aviso do leitor da decisão da v5 (manual, capítulo 4). `integrity.inverted-supports`
+avisa na aresta `SUPPORTS` da lista `edges` que sai de uma `claim`, `decision`, `rule` ou `policy` e chega a uma
+`evidence` do mesmo grafo; é raro (9 arestas em 4 grafos deste repositório fora das fixtures da suíte de conformidade, e 47 arestas no core). O conserto é trocar
+`from` e `to`, ou, quando a `evidence` agrega ou reafirma a afirmação, ou a afirmação só levou à medição, usar
+`TRACES_TO` saindo da `evidence` no lugar da troca. A aresta entre grafos não é julgada. O contrato SHOULD muda, então o
+gate imprime uma vez o aviso `· identity`, e o `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update` grava a
+identidade nova. O aviso depende do `node_type` das duas pontas da aresta, que o hash do nó não vê, por isso não é
+dívida herdada: onde aparecer, vire a seta, ou grave a dívida uma vez, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py
+--update --accept-regression "contrato v4.30: arestas SUPPORTS invertidas"`. O `strict-1` não muda.
 
 Da `kg-ssot-v4.57.0` para a `kg-ssot-v4.58.0`, entra o contrato v4.29, só SHOULD: nenhum grafo que passava reprova, e
 nenhum veredito MUST muda. São dois avisos do leitor da decisão da v5 (manual, capítulo 4). `integrity.trace-not-a-path`

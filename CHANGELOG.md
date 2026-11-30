@@ -10,6 +10,36 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.59.0] - 2026-11-30
+
+Contract v4.30, SHOULD only: no graph that passed fails, and no MUST verdict changes. One reader warning from the v5
+decision (candidate 7, the first of the final lot: 7, 15, 11 and 4, one minor each), in both readers; `strict-1` does
+not change, and there is no `strict-2`.
+
+- **Contract v4.30: the inverted arrow.** `integrity.inverted-supports` warns on a `SUPPORTS` edge in the `edges` list
+  that leaves an assertion (`claim`, `decision`, `rule` or `policy`) and reaches an `evidence` of the same graph. The
+  direction of the contract is the evidence supporting the assertion (`evidence SUPPORTS claim`): swap `from` and
+  `to`, or, when the assertion only led to the measurement, say so with `TRACES_TO` from the evidence. One warning per
+  edge, placed on the edge, since the edge is what gets fixed. The set of assertion types is
+  the one the v5 measurement used, without `hypothesis`, which is not in the `node_type` enum; `question`, `entity`,
+  `artifact`, `invariant`, `state` and `event` are not judged. Measured on 2026-11-30: 47 edges in the core at
+  the pinned commit (the 46 and 47 of the v5 measurement) and 9 edges in 4 graphs of this repository outside the fixtures of the conformance suite, all from a
+  `claim`. Reading the 9 by hand: one is a synthetic fixture, and in 7 the `evidence` is an aggregate (the summary
+  of a research round, or the evidence a «superação» claim restates), and in one it is an objection the claim feeds;
+  there the fix may be another edge, not the swap.
+  It is a heuristic, which is why it stays a warning.
+- **Declared limit: edges between graphs.** An edge in `external_edges`, or one whose target lives in another file, is
+  not judged: the reader reads one file and does not know the `node_type` of a node in another graph. The inverted
+  arrow across graphs still passes.
+- **What your gate sees.** The SHOULD contract changes, so the gate prints the `· identity` notice once, and
+  `kg_gate.py --update` records the new identity. `integrity.inverted-supports` depends on the `node_type` of both
+  ends of the edge, and a node's hash sees the edge but not the type of the node on the other side, so it stays out
+  of `INHERIT_SINCE` (as `integrity.answered-question-open` did in v4.29; v4.30 goes in `INHERIT_NONE`): where it
+  appears, turn the arrow around or accept the debt with the reason, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py
+  --update --accept-regression "contract v4.30: inverted SUPPORTS edges"`. A new suite group,
+  `latest/integrity/inverted/`, and one older case (`latest/integrity/references/valid-chain.kg.yaml`) that now also
+  carries the new warning: the suite goes from 866 to 879 cases.
+
 ## [4.58.0] - 2026-11-29
 
 Contract v4.29, SHOULD only: no graph that passed fails, and no MUST verdict changes. Two reader warnings from the v5

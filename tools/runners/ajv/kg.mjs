@@ -747,7 +747,11 @@ function containsValue(value, hit) {
  * desde o v4.19, integrity.bare-decision e integrity.superseded-without-successor, com a aresta declarada neste grafo
  * (local ou external_edges com from externo); desde o v4.29, integrity.answered-question-open (question pendente que
  * um nó deste grafo já respondeu: SUPERSEDES de um nó assentado, a forma do radar, ou SUPPORTS ou TRACES_TO de uma
- * decision done, só na lista edges) e integrity.trace-not-a-path (traceIsAnchor). */
+ * decision done, só na lista edges) e integrity.trace-not-a-path (traceIsAnchor); desde o v4.30,
+ * integrity.inverted-supports (SUPPORTS da lista edges de uma afirmação, INVERTED_SUPPORTS_FROM, para uma evidence deste
+ * grafo, uma vez por aresta; a aresta entre grafos não é julgada). */
+// v4.30, o candidato 7 da decisão da v5: os tipos de afirmação que não apoiam uma evidence (o INVERTED_SUPPORTS_FROM)
+const INVERTED_SUPPORTS_FROM = ['claim', 'decision', 'rule', 'policy'];
 export function coherenceCodes(doc, corpus = null) {
   const out = [];
   const edges = Array.isArray(doc.edges) ? doc.edges : [];
@@ -819,6 +823,13 @@ export function coherenceCodes(doc, corpus = null) {
       out.push('integrity.answered-question-open');
     }
     if (typeof trace === 'string' && !PY_BLANK.test(trace) && !traceIsAnchor(trace)) out.push('integrity.trace-not-a-path');
+  }
+  for (const e of edges) { // v4.30: a seta invertida, só entre nós deste grafo
+    if (!isObj(e) || get(e, 'edge_type') !== 'SUPPORTS') continue;
+    const a = typeof get(e, 'from') === 'string' ? byId.get(e.from) : undefined;
+    const b = typeof get(e, 'to') === 'string' ? byId.get(e.to) : undefined;
+    if (a !== undefined && b !== undefined && INVERTED_SUPPORTS_FROM.includes(get(a, 'node_type'))
+        && get(b, 'node_type') === 'evidence') out.push('integrity.inverted-supports');
   }
   return out.concat(criterionCodes(doc), termCodes(doc), termConditionCodes(doc), validFromCodes(doc));
 }

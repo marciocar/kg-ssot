@@ -1146,6 +1146,7 @@ The schema cannot express these rules, and every reader must apply them:
 | `x_valid_from_status: none` on an `evidence` (since v4.28) | SHOULD | `integrity.valid-from-status-none-on-evidence` |
 | a pending `question` (not `done`, `superseded` or `refuted`) that a settled node `SUPERSEDES`, or that a `done` `decision` `SUPPORTS` or `TRACES_TO`, in the `edges` list (since v4.29) | SHOULD | `integrity.answered-question-open` |
 | a `trace` with text that is not a path (judged before `#`, `:` or `?`, so `x.sh:257,330` is a path), a URL, a node (`kg-node://`) or a list of them: a command (a pipe, a backtick or `$(` before the first `#` of a piece that is not a URL, or `grep`, `rg`, `bash`, `python`, `curl`, `jq`, `sed`, `awk`, `WebFetch`, `WebSearch` between spaces) or prose (since v4.29) | SHOULD | `integrity.trace-not-a-path` |
+| a `SUPPORTS` edge in the `edges` list from an assertion (`claim`, `decision`, `rule` or `policy`) to an `evidence` of the same graph: the inverted arrow, since the evidence supports the assertion (since v4.30) | SHOULD | `integrity.inverted-supports` |
 | a live `decision` with no `trace`, no `provenance`, and no outgoing `TRACES_TO` | SHOULD | `integrity.untraced-decision` |
 | a node that receives `REFUTES` and stays live (neither `superseded` nor `refuted`; a `done` `question` is already answered) | SHOULD (MUST later) | `integrity.refutes-unreconciled` |
 | a cited criterion, or an `amends`, that is not a node of this graph with `x_criterion` | SHOULD | `integrity.criterion-unknown` |

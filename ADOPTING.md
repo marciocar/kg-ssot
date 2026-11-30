@@ -461,6 +461,18 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.58.0` to `kg-ssot-v4.59.0`, contract v4.30 comes in, SHOULD only: no graph that passed fails, and no
+MUST verdict changes. One reader warning from the v5 decision (manual, chapter 4). `integrity.inverted-supports` warns on
+a `SUPPORTS` edge of the `edges` list that leaves a `claim`, `decision`, `rule` or `policy` and reaches an `evidence` of
+the same graph; it is rare (9 edges in 4 graphs of this repository outside the fixtures of the conformance suite, and 47 edges in the core). The fix is to swap `from`
+and `to`, or, when the `evidence` aggregates or restates the assertion, or the assertion only led to the measurement, to
+use `TRACES_TO` from the `evidence` instead of the swap. An edge between graphs is not judged. The SHOULD contract
+changes, so the gate prints the `· identity` notice once, and `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`
+records the new identity. The warning depends on the `node_type` of both ends of the edge, which a node's hash does not
+see, so it is not inherited debt: where it appears, turn the arrow around, or record the debt once, `python3 -I -B
+vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "contract v4.30: inverted SUPPORTS edges"`. `strict-1`
+does not change.
+
 From `kg-ssot-v4.57.0` to `kg-ssot-v4.58.0`, contract v4.29 comes in, SHOULD only: no graph that passed fails, and no
 MUST verdict changes. Two reader warnings from the v5 decision (manual, chapter 4). `integrity.trace-not-a-path` warns on
 a `trace` with a command or prose instead of a path, a URL or a node; it is frequent (913 of the 3324 nodes of this

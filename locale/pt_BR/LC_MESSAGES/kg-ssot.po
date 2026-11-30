@@ -5767,6 +5767,14 @@ msgstr "O trace: do nó não é âncora: tem um comando ou prosa no lugar de um 
 msgid "Leave in trace: only where to go back to (a path, a URL, a node), and move how it was measured to provenance.method and the place inside the source to provenance.locator."
 msgstr "Deixe em trace: só para onde voltar (um caminho, uma URL, um nó), e leve o como-foi-medido para provenance.method e o lugar dentro da fonte para provenance.locator."
 
+#: tools/kg_validate.py
+msgid "The SUPPORTS edge goes from an assertion (claim, decision, rule or policy) to an evidence node: the arrow is inverted, since the evidence is what supports the assertion."
+msgstr "A aresta SUPPORTS sai de uma afirmação (claim, decision, rule ou policy) e chega a um nó evidence: a seta está invertida, porque é a evidência que apoia a afirmação."
+
+#: tools/kg_validate.py
+msgid "Swap from and to, so the evidence SUPPORTS the assertion. When the evidence aggregates or restates the assertion (a round summary, a restated finding), do not swap: the edge that fits is the evidence TRACES_TO the assertion. If the assertion only led to the measurement, say so with the same edge (the evidence TRACES_TO the assertion)."
+msgstr "Troque from e to, para que a evidência apoie a afirmação (SUPPORTS). Quando a evidência agrega ou reafirma a afirmação (o resumo de uma rodada, um achado reafirmado), não troque: a aresta que cabe é a evidência TRACES_TO a afirmação. Se a afirmação só levou à medição, diga isso com a mesma aresta (a evidência TRACES_TO a afirmação)."
+
 #: tools/kg_vocab.py
 msgid "when {conditions}"
 msgstr "quando {conditions}"

@@ -99,7 +99,7 @@ CONTRACT_SHOULD = _ROOT / "spec" / "kg-contract-v4.should.schema.json"
 # A versão do contrato que este leitor julga. Uma regra que só o leitor vê (o perfil YAML, a quebra de linha) não muda
 # os bytes dos schemas sozinha: a higiene cobra que a descrição de um deles declare "No v<versão>", e é isso que
 # move o sha256 que o gate guarda como identidade.
-CONTRACT_VERSION = "4.29"
+CONTRACT_VERSION = "4.30"
 
 
 class Yaml12BoolLoader(yaml.SafeLoader):
@@ -1280,6 +1280,11 @@ METHOD_ALIASES = {"medição": "measurement", "leitura": "reading", "juízes": "
                   "testemunho": "testimony"}
 
 
+# v4.30, o candidato 7 da decisão da v5: os tipos de afirmação que não apoiam uma evidence. É o conjunto da medição
+# pré-registrada (o ASSERT do v5_measure.py), sem o hypothesis, que não está no enum de node_type do contrato.
+INVERTED_SUPPORTS_FROM = ("claim", "decision", "rule", "policy")
+
+
 def coherence_located(doc, corpus=None):
     """Os avisos SHOULD que o schema não exprime, porque cruzam campos ou arestas:
 
@@ -1312,6 +1317,12 @@ def coherence_located(doc, corpus=None):
       SUPPORTS ou TRACES_TO de uma decision done. Só a aresta da lista edges conta: o nó de outro grafo não tem o status
       lido aqui. Não há tipo de aresta novo (o enum de edge_type é fechado): o conserto é a forma de hoje.
     - desde o v4.29, integrity.trace-not-a-path (o candidato 14): trace que não é âncora (trace_is_anchor).
+    - desde o v4.30, integrity.inverted-supports (o candidato 7): aresta SUPPORTS da lista edges que sai de uma
+      afirmação (node_type em INVERTED_SUPPORTS_FROM: claim, decision, rule ou policy) e chega a uma evidence deste
+      grafo. A direção do contrato é a evidência apoiar a afirmação (evidence SUPPORTS claim). O aviso sai uma vez por
+      aresta, no lugar da aresta, porque é ela que se conserta (trocar from e to). Limite declarado: a aresta entre
+      grafos (external_edges, ou o alvo em outro arquivo) não é julgada, porque o validador lê um arquivo só e não
+      conhece o node_type do nó em outro grafo.
     Um campo de tipo errado (from ou id em lista ou mapa) já reprova no MUST: aqui ele é ignorado, nunca quebra.
     """
     out = []
@@ -1385,6 +1396,12 @@ def coherence_located(doc, corpus=None):
             out.append(("integrity.answered-question-open", place))
         if isinstance(trace, str) and trace.strip() and not trace_is_anchor(trace):
             out.append(("integrity.trace-not-a-path", place))
+    for e, place in _located(doc, "edges"):  # v4.30: a seta invertida, só entre nós deste grafo
+        a = status_of.get(e.get("from")) if isinstance(e.get("from"), str) else None
+        b = status_of.get(e.get("to")) if isinstance(e.get("to"), str) else None
+        if (e.get("edge_type") == "SUPPORTS" and a is not None and b is not None
+                and a.get("node_type") in INVERTED_SUPPORTS_FROM and b.get("node_type") == "evidence"):
+            out.append(("integrity.inverted-supports", place))
     return out + criterion_located(doc) + term_located(doc) + term_condition_located(doc) + valid_from_located(doc)
 
 
@@ -1905,6 +1922,9 @@ MESSAGES = {
     "integrity.answered-question-open": "The question is still pending, but a node in this graph already answers it: "
                                         "a settled node SUPERSEDES it, or a decision that is done SUPPORTS it or "
                                         "TRACES_TO it.",
+    "integrity.inverted-supports": "The SUPPORTS edge goes from an assertion (claim, decision, rule or policy) to an "
+                                   "evidence node: the arrow is inverted, since the evidence is what supports the "
+                                   "assertion.",
     "integrity.trace-not-a-path": "The node's trace: is not an anchor: it holds a command or prose instead of a path, "
                                   "a URL or a node.",
     "integrity.criterion-unknown": "The cited criterion is not a node with x_criterion in the graph it names.",
@@ -1993,6 +2013,11 @@ HINTS = {
                                         "stays open, the edge does not answer it: say why in the narrative and use "
                                         "the edge that says what it is (the question TRACES_TO the decision it came "
                                         "from, or CONSTRAINS when it only refines).",
+    "integrity.inverted-supports": "Swap from and to, so the evidence SUPPORTS the assertion. When the evidence "
+                                   "aggregates or restates the assertion (a round summary, a restated finding), do "
+                                   "not swap: the edge that fits is the evidence TRACES_TO the assertion. If the "
+                                   "assertion only led to the measurement, say so with the same edge (the evidence "
+                                   "TRACES_TO the assertion).",
     "integrity.trace-not-a-path": "Leave in trace: only where to go back to (a path, a URL, a node), and move how it "
                                   "was measured to provenance.method and the place inside the source to "
                                   "provenance.locator.",
