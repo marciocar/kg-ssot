@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:1f37fce4dcebfa93 -->
+<!-- translation-of: ADOPTING.md sha256:194b1b0f87d81644 -->
 # Adotar o contrato KG-SSOT
 
 [English](ADOPTING.md) | **Português (Brasil)**
@@ -461,6 +461,21 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.60.0` para a `kg-ssot-v4.61.0`, nada é obrigatório: o contrato (v4.30), a sua identidade e os
+vereditos são os mesmos, o gate não imprime aviso novo, e não há dívida a aceitar na catraca. O perfil `gate` não traz
+arquivo novo e segue com os seus 21 arquivos. A release fecha o lote final da decisão da v5 com os candidatos 4 e 11. O
+candidato 4, o rótulo factual curto, já era o aviso `form.range.node.label` (SHOULD do contrato desde o v2, até 280
+caracteres contados em code points do Unicode): o limite não muda, então a contagem de rótulos acima de 280 é a mesma
+antes e depois (2.160 nós no primeiro adotante, no commit de 2026-11-30; 220 nós em 9 dos 51 grafos deste
+repositório). A release completa traz 2 casos de conformidade em `spec/conformance/fixtures/latest/form/narrative/` (a
+suíte vai de 879 a 881): um rótulo de 140 letras, cada uma seguida de um acento combinante na forma decomposta do
+Unicode (NFD), tem 280 code points e não alerta, e uma letra a mais alerta; um leitor seu que conta bytes, passa à
+forma composta (NFC) ou conta o que uma pessoa vê como caractere reprova num deles. O candidato 11 é só documentação
+(manual, capítulo 3): a direção da escala do `source_tier` fica escrita. Se você carimba tier, 10 é a fonte mais forte
+e 3 ou menos é fraca; tier 1 não é «fonte primária». Medido em 2026-11-30, cerca de uma leitura invertida em 3.366 nós
+com tier (2.040 no primeiro adotante, no commit daquele dia, e 1.326 neste repositório); o destino do candidato 11
+segue aberto com o mantenedor.
 
 Da `kg-ssot-v4.59.0` para a `kg-ssot-v4.60.0`, nada é obrigatório: o contrato (v4.30) e os vereditos são os mesmos, o
 vendor não traz arquivo novo, o gate não imprime aviso novo, e não há dívida a aceitar na catraca. É mudança de

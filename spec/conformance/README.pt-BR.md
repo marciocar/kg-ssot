@@ -1,4 +1,4 @@
-<!-- translation-of: spec/conformance/README.md sha256:b55e3a8db4f788c8 -->
+<!-- translation-of: spec/conformance/README.md sha256:62c5d49fa4caa91b -->
 # Suíte de conformidade do `.kg.yaml` e do `.kg.json`
 
 [English](README.md) | **Português (Brasil)**
@@ -76,7 +76,8 @@ Cada código é um slug estável por camada, e o metaschema confere a forma.
 Num objeto aninhado, `<campo>` é o caminho com ponto: `form.required.node.provenance.locator`.
 `range` cobre também o tamanho de texto: `label: ""` (MUST) e `label` acima de 280 caracteres (SHOULD, porque a
 narrativa vai para `narrative`). O tamanho conta code points, como o `maxLength` do JSON Schema: um emoji vale 1, não
-2 unidades UTF-16 (o `str.length` do JavaScript erraria), e não há normalização.
+2 unidades UTF-16 (o `str.length` do JavaScript erraria), e não há normalização: uma letra seguida de acento
+combinante (NFD) vale 2, e um leitor que passa a NFC ou conta grafemas erraria.
 Data completa tem de existir no calendário, e o código é `form.pattern`: o `format: date` do schema é
 **asserção**, e todo leitor tem de checá-lo. `.nan` e `.inf` reprovam como `form.type` em qualquer posição, também
 em chave `x_` e dentro de lista, porque o JSON não os representa. Um item de lista que não é mapa usa o campo `item`
@@ -308,7 +309,7 @@ estiverem seladas, isto é, mergeadas no grafo do produto, **e** o schema de `sp
 (por exemplo, `trigger` em `integrity-trigger`). O PR da promoção esvazia `pending_on` e cita o nó selado. Nada
 antecipa decisão aberta.
 
-**O placar de hoje.** O leitor de referência passa em 100% de `latest/`: 879 casos contra o contrato v4, 32 deles
+**O placar de hoje.** O leitor de referência passa em 100% de `latest/`: 881 casos contra o contrato v4, 32 deles
 `.kg.json`. Os grupos do rascunho do v4 saíram de `proposals/` para `latest/form/` (`provenance-required`,
 `placeholder-source`, `unknown-key`, `method-vocabulary`, `should-remains`), e os casos herdados do v3 cujo veredito o
 v4 muda viraram casos `bad-*`. Todo caso usa `method` válido na classe canônica em inglês (`measurement: caso de conformidade`, desde o v4.21), para que os avisos de

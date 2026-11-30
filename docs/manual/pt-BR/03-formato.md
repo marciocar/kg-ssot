@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/03-format.md sha256:073b31730b512c25 -->
+<!-- translation-of: docs/manual/03-format.md sha256:c56155837f3ad373 -->
 # 3. Referência do formato
 
 [English](../03-format.md) | **Português (Brasil)**
@@ -95,7 +95,7 @@ No topo, no `meta`, no nó, na aresta e na aresta externa, qualquer outra chave 
 | `retain_for` | duração | opcional, desde o v4.8: por quanto tempo a evidência tem de ser guardada, no mesmo formato de duração |
 | `valid_from` | data parcial | `AAAA`, `AAAA-MM` ou `AAAA-MM-DD` |
 | `x_valid_from_status` | texto | opcional, desde o v4.28 (SHOULD): a data do fato declarada como ausente, `unknown` (o fato tem data, que ninguém sabe) ou `none` (o fato não tem data: regra, definição, política). Nunca ponha no `valid_from` a data em que você leu a fonte: escreva `unknown`. Junto com `valid_from` alerta como `integrity.valid-from-status-conflict`, que o `kg_gate.py --touched` reprova no nó tocado; `none` numa `evidence` alerta |
-| `source_tier` | inteiro | 1 a 10 |
+| `source_tier` | inteiro | 1 a 10: a força da fonte, e 10 é a mais forte; 3 ou menos é fraca. Um erro comum é ler tier 1 como «fonte primária»: a tabela oficial de um fornecedor tem tier alto (9 ou 10), nunca 1 |
 | `source_kind` | texto | |
 | `owner` | texto | o papel que responde pelo nó (`cto`, `engenharia`), e não o nome de uma pessoa: a pessoa muda, o papel fica |
 | `drive_kind` · `evidence_class` | texto | |

@@ -461,6 +461,21 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.60.0` to `kg-ssot-v4.61.0`, nothing is required: the contract (v4.30), its identity and the verdicts
+are the same, the gate prints no new notice, and there is no ratchet debt to accept. The `gate` profile brings no new
+file and keeps its 21 files. It closes the final lot of the v5 decision with candidates 4 and 11. Candidate 4, the short
+factual label, was already the warning `form.range.node.label` (a SHOULD of the contract since v2, up to 280 characters
+counted in Unicode code points): the limit does not change, so the count of labels above 280 is the same before and
+after (2,160 nodes on the first adopter, at its commit of 2026-11-30; 220 nodes in 9 of the 51 graphs of this
+repository). The full release adds 2 conformance cases to `spec/conformance/fixtures/latest/form/narrative/` (the suite
+goes from 879 to 881): a label of 140 letters, each followed by a combining accent in the decomposed Unicode form (NFD),
+has 280 code points and does not warn, and one more letter warns; a reader of your own that counts bytes, converts to
+the composed form (NFC) or counts what a person sees as a character will fail one of them. Candidate 11 is
+documentation only (manual, chapter 3): the direction of the `source_tier` scale is now written down. If you stamp a
+tier, 10 is the strongest source and 3 or less is weak; tier 1 is not "primary source". Measured on 2026-11-30, about
+one inverted reading in 3,366 nodes with a tier (2,040 on the first adopter, at its commit of that day, and 1,326 in
+this repository); the destination of candidate 11 stays open with the maintainer.
+
 From `kg-ssot-v4.59.0` to `kg-ssot-v4.60.0`, nothing is required: the contract (v4.30) and the verdicts are the same,
 the vendor brings no new file, the gate prints no new notice, and there is no ratchet debt to accept. It is a tool
 change, candidate 15 of the v5 decision (manual, chapter 5). `kg_trace projection` now reads the `kg:` key of a note or a

@@ -73,7 +73,8 @@ Each code is a stable slug per layer, and the metaschema checks its shape.
 In a nested object, `<field>` is the dotted path: `form.required.node.provenance.locator`.
 `range` also covers text length: `label: ""` (MUST) and a `label` longer than 280 characters (SHOULD, because the
 narrative goes in `narrative`). Length counts code points, like JSON Schema's `maxLength`: an emoji counts as 1, not
-as 2 UTF-16 units (JavaScript's `str.length` would get it wrong), and there is no normalization.
+as 2 UTF-16 units (JavaScript's `str.length` would get it wrong), and there is no normalization: a letter followed
+by a combining accent (NFD) counts as 2, and a reader that converts to NFC or counts graphemes would get it wrong.
 A full date must exist on the calendar, and the code is `form.pattern`: the schema's `format: date` is an
 **assertion**, and every reader must check it. `.nan` and `.inf` fail as `form.type` in any position, including under
 an `x_` key and inside a list, because JSON cannot represent them. A list item that is not a mapping uses the `item`
@@ -307,7 +308,7 @@ sealed, that is, merged into the product graph, **and** the schema in `spec/` al
 (for example, `trigger` in `integrity-trigger`). The promotion PR empties `pending_on` and cites the sealed node.
 Nothing gets ahead of an open decision.
 
-**Today's score.** The reference reader passes 100% of `latest/`: 879 cases against contract v4, 32 of them
+**Today's score.** The reference reader passes 100% of `latest/`: 881 cases against contract v4, 32 of them
 `.kg.json`. The groups from the v4 draft moved from `proposals/` to `latest/form/` (`provenance-required`,
 `placeholder-source`, `unknown-key`, `method-vocabulary`, `should-remains`), and the cases inherited from v3 whose
 verdict v4 changes became `bad-*` cases. Every case uses a valid `method` in the canonical English class (`measurement: caso de conformidade`, since v4.21), so

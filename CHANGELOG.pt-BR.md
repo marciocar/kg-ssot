@@ -10,6 +10,28 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.61.0] - 2026-11-30
+
+Sem mudança de contrato (segue v4.30) e sem mudança de veredito: o candidato 4 da decisão da v5, o último do lote
+final («rótulo factual curto, separado da narrativa»), aprovado só como aviso, com 280 caracteres, sem barrar. O
+aviso já existe, com esse limite exato: `form.range.node.label`, SHOULD do contrato desde o v2 (`maxLength: 280` no
+`label` do nó), contado em code points, fora de todo perfil estrito. Por isso não há código novo, nem v4.31, nem
+dívida nova para ninguém; o `strict-1` não muda, e não há `strict-2`.
+
+- **Conformidade: o tamanho do rótulo não normaliza nem conta grafemas.** Dois casos em `latest/form/narrative/`
+  fixam o que a suíte já dizia em prosa: um rótulo de 140 letras, cada uma seguida de um acento agudo combinante
+  (NFD), tem 280 code points e não alerta (um leitor que conta bytes UTF-8 veria 420), e uma letra a mais dá 281 code
+  points em 141 grafemas, que alerta (um leitor que passa a NFC, ou conta grafemas, veria 141). A suíte vai de 879 a
+  881 casos; o leitor de referência e o leitor JS passam nos dois.
+- **Docs: a direção da escala do `source_tier` fica escrita.** A referência do formato do manual (nas duas línguas) e
+  a referência do contrato da skill passam a dizer que o `source_tier` vai de 1 a 10, que 10 é a fonte mais forte e 3
+  ou menos é fraca, e avisam do erro comum de ler tier 1 como «fonte primária». Só documentação, sem mudança de
+  contrato (segue o v4.30) e sem aviso novo de leitor: o inteiro de 1 a 10 já é fechado pelo MUST, as duas leituras
+  em uso (10 é a mais forte e «tier 1 = primária») usam os mesmos valores e um leitor não as distingue, e nenhum grafo
+  declara escala. As descrições do schema ficam como estão, porque fazem parte dos bytes da identidade do contrato. É a
+  cura de documentação do candidato 11 da decisão da v5 («escala de tier declarada no grafo»), cujo destino segue com o
+  mantenedor, medida antes de construir: cerca de uma leitura invertida em 3.366 nós com tier.
+
 ## [4.60.0] - 2026-11-30
 
 Sem mudança de contrato (segue o v4.30) e sem mudança de veredito: o candidato 15 da decisão da v5, o segundo do lote

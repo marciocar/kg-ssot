@@ -249,7 +249,7 @@ The last lines:
 
 ```text
 —
-latest: 879/879 (gates the rc)
+latest: 881/881 (gates the rc)
 optional: 10/24 (report only)
 ```
 

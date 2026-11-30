@@ -92,7 +92,7 @@ In the top level, in `meta`, in a node, in an edge, and in an external edge, any
 | `retain_for` | duration | optional, since v4.8: how long the evidence must be kept, in the same duration format |
 | `valid_from` | partial date | `YYYY`, `YYYY-MM`, or `YYYY-MM-DD` |
 | `x_valid_from_status` | string | optional, since v4.28 (SHOULD): the date of the fact declared as absent, `unknown` (the fact has a date nobody knows) or `none` (the fact has no date: a rule, a definition, a policy). Never put the date you read a source in `valid_from`: write `unknown` instead. With `valid_from` as well it warns as `integrity.valid-from-status-conflict`, which `kg_gate.py --touched` fails on a touched node; `none` on an `evidence` warns |
-| `source_tier` | integer | 1 to 10 |
+| `source_tier` | integer | 1 to 10: how strong the source is, and 10 is the strongest; 3 or less is weak. A common mistake is to read tier 1 as "primary source": an official vendor table is a high tier (9 or 10), never 1 |
 | `source_kind` | string | |
 | `owner` | string | the role that answers for the node (`cto`, `engineering`), not a person's name: people change, the role stays |
 | `drive_kind` · `evidence_class` | string | |

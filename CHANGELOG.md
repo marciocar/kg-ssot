@@ -10,6 +10,29 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.61.0] - 2026-11-30
+
+No contract change (it stays v4.30) and no verdict change: candidate 4 of the v5 decision, the last of the final lot
+("a short factual label, kept apart from the narrative"), approved as a warning only, at 280 characters, without
+failing anything. The warning already exists, with that exact limit: `form.range.node.label`, a SHOULD of the contract
+since v2 (`maxLength: 280` on the node's `label`), counted in code points, outside every strict profile. So there is
+no new code, no v4.31, and no new debt for anyone; `strict-1` does not change, and there is no `strict-2`.
+
+- **Conformance: the label length does not normalize and does not count graphemes.** Two cases in
+  `latest/form/narrative/` pin what the suite already said in prose: a label of 140 letters each followed by a
+  combining acute accent (NFD) is 280 code points and does not warn (a reader that counts UTF-8 bytes would see 420),
+  and one more letter makes 281 code points in 141 graphemes, which warns (a reader that converts to NFC, or counts
+  graphemes, would see 141). The suite grows from 879 to 881 cases; the reference reader and the JS reader pass both.
+- **Docs: the direction of the `source_tier` scale is written down.** The manual's format reference (both languages)
+  and the skill's contract reference now say that `source_tier` goes from 1 to 10, that 10 is the strongest source and
+  3 or less is weak, and warn against the common mistake of reading tier 1 as "primary source". Documentation only,
+  with no contract change (it stays v4.30) and no new reader warning: the integer 1 to 10 is already closed by the MUST,
+  the two readings that were in use (10 strongest and "tier 1 = primary") share the same values and cannot be told
+  apart by a reader, and no graph declares a scale. The schema descriptions are left untouched, because they are part
+  of the bytes of the contract identity. This is the documentation fix of candidate 11 of the v5 decision ("tier scale
+  declared in the graph"), whose destination stays with the maintainer, measured before building: about one inverted
+  reading in 3,366 tiered nodes.
+
 ## [4.60.0] - 2026-11-30
 
 No contract change (it stays v4.30) and no verdict change: candidate 15 of the v5 decision, the second of the final
