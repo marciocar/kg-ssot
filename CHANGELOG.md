@@ -10,6 +10,65 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.71.0] - 2026-12-11
+
+Contract v4.34, SHOULD only: no graph that passed fails, and no MUST verdict changes. The verification profile
+(`x_verification`, v4.33) learns whose the external truth is and why a check stayed unverifiable, by a decision sealed
+on 2026-12-11 that draws on the international standards on auditing for audit evidence and external confirmations
+(ISA 500 and ISA 505). `strict-1` does not change. The SHOULD contract changes, so the gate prints the `· identity`
+notice once; the new codes are inherited debt on an intact node. Two things a consumer can see: one SHOULD code is
+traded for another (`form.exclusive.node.x_verification` leaves, `form.required.node.x_verification.unresolved_reason`
+comes in) next to a new reader warning, and `kg_gate.py --staged` no longer breaks on an excluded graph that cannot be
+read.
+
+- **Contract v4.34: `external_relation` and `unresolved_reason`.** Two optional keys in `x_verification`.
+  `external_relation` says whose the external truth is: `third_party` (a party outside the organization, such as the
+  supplier's invoice or the bank statement), `organization` (internal to the organization: the report of its own
+  source system is independent of the query path, but it is not external) or `self` (the author of the delivery); out
+  of the enum it warns as `form.enum.node.x_verification.external_relation`. `unresolved_reason` is text that is not
+  empty, as in v4.23: why the check stayed `unverifiable`, such as a cut-off, timing or scope gap not yet reconciled, a
+  source that is not reachable or does not know the subject, or a doubtful channel; out of form it warns as
+  `form.type.node.x_verification.unresolved_reason` or `form.pattern.node.x_verification.unresolved_reason`.
+- **`form.exclusive.node.x_verification` leaves, and `form.required.node.x_verification.unresolved_reason` comes in.**
+  An external truth at hand does not decide the verdict, and a gap has to be investigated before it refutes. So
+  `external_truth` with the verdict `unverifiable` no longer warns by itself: it warns only when `unresolved_reason` is
+  missing.
+- **The refutation rule, in the manual (chapter 3).** An external truth refutes on its own (`diverged` and `REFUTES`)
+  only when three conditions hold together: the source is `third_party` and knows the subject; no path of your own
+  contradicts it; and the gap was investigated and is not explained by cut-off, timing or scope, as `divergence`
+  records. When the refutation stands only on the external truth and these conditions do not hold, a source of the
+  `organization`, or a third party that does not know the subject well, only lowers the confidence; a gap not yet
+  reconciled, a source that is not reachable or a doubtful channel leaves the verdict `unverifiable`, with
+  `unresolved_reason`. A refutation that stands on something else, such as the check by the independent path, can
+  still be `diverged`, and `divergence` says what it stands on.
+- **One reader warning, in both readers:** `integrity.verification-diverged-without-third-party`, on a live `evidence`
+  (neither `superseded` nor `refuted`) whose verdict is `diverged`, with a non-empty `external_truth` and
+  `external_relation` `self` or `organization`: that source does not refute on its own. If the refutation stands on
+  something else, such as the independent path, `divergence` says so and the verdict stays; if it stands only on that
+  source, lower the confidence or investigate the gap before refuting. It looks only at the node, not at its edges.
+  Without a valid `external_truth`, `external_relation` is not compared, and without `external_relation`, nothing
+  warns.
+- **What your gate sees.** The SHOULD contract changes, so the gate prints the `· identity` notice once, and
+  `kg_gate.py --update` records the new identity. The new codes look only at the node itself, which the node hash
+  covers, so they go in `INHERIT_SINCE` (v4.34); the removed code leaves it. A baseline that keeps debt per code sees,
+  on the same node, `form.exclusive.node.x_verification` disappear and
+  `form.required.node.x_verification.unresolved_reason` appear, on a verification with `external_truth`, the verdict
+  `unverifiable` and no `unresolved_reason`. On an intact node it is inherited debt, not a regression. If a baseline
+  still reports it as worse, add `unresolved_reason` or record it with the reason, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update
+  --accept-regression "contract v4.34: the unresolved reason replaces the exclusive warning, debt that already
+  existed"`. Measured on 2026-12-11: no tracked graph of this repository outside the suite and the test fixtures, nor of
+  the first adopter at its current head, carries `external_truth` with the verdict `unverifiable` or uses
+  `external_relation`, so nobody gets new debt today. The suite gains 17 cases and loses 1 (the case
+  `warn-verification-unverifiable-with-external-truth` became `warn-verification-unverifiable-external-truth-without-reason`):
+  it goes from 1052 to 1068 cases.
+
+- **Fix: `kg_gate --staged` no longer breaks on an excluded graph that is not UTF-8.** It decoded every graph in the
+  git index before applying the excludes, so a fixture under `*/fixtures/*` that is not UTF-8 gave `GATE BROKEN`
+  (rc 2) on every commit with a staged graph. Now an excluded or vendored graph that cannot be read is not judged, as
+  in the full mode, and still counts as changed: a judged graph that cites it through `external_edges` and loses the
+  end fails with `integrity.dangling-external`, as in the full mode. A judged graph that cannot be read still gives
+  rc 2.
+
 ## [4.70.0] - 2026-12-11
 
 No contract change (it stays v4.33) and no verdict change for any existing command: the gate gains a mode for the

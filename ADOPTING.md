@@ -465,6 +465,35 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.70.0` to `kg-ssot-v4.71.0`, contract v4.34 comes in, SHOULD only: no graph that
+passed fails, and no MUST verdict changes. The verification profile (`x_verification`, v4.33) learns whose the
+external truth is and why a check stayed unverifiable, by a decision sealed on 2026-12-11 that draws on the
+international standards on auditing for audit evidence and external confirmations, ISA 500 and ISA 505 (manual, chapters 3 and 4):
+two optional keys, `external_relation` (`third_party`, `organization` or `self`) and `unresolved_reason` (text that is
+not empty), and one reader warning, `integrity.verification-diverged-without-third-party` (the verdict `diverged` with
+a non-empty `external_truth` and `external_relation` `self` or `organization`: that source does not refute on its own,
+so `divergence` says what else the refutation stands on, or the confidence goes down). Without `external_relation`,
+nothing warns. **One code is traded for
+another:** `form.exclusive.node.x_verification` leaves, and `external_truth` with the verdict `unverifiable` and no
+`unresolved_reason` now warns as `form.required.node.x_verification.unresolved_reason`. The SHOULD contract changes,
+so the gate prints the `· identity` notice once, and `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update` records
+the new identity. The new codes look only at the node itself, which the node hash covers, so they are inherited debt
+on an intact node (`INHERIT_SINCE` 4.34), not a regression, and the removed code leaves `INHERIT_SINCE`. If your
+baseline keeps debt per code, it sees `form.exclusive.node.x_verification` disappear and
+`form.required.node.x_verification.unresolved_reason` appear on the same node. If it still reports that as worse, add
+`unresolved_reason` to the profile, or record it with the reason, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py
+--update --accept-regression "contract v4.34: the unresolved reason replaces the exclusive warning, debt that already
+existed"`. Measured on 2026-12-11, no tracked graph of this repository outside the suite and the test fixtures, nor of
+the first adopter at its head of that day, carries `external_truth` with the verdict `unverifiable` or uses
+`external_relation`, so nobody gets new debt today. The release also fixes `tools/kg_gate.py --staged`, which broke
+with rc 2 on an excluded graph in the git index that is not UTF-8: now such a graph is not judged, as in the full mode,
+and a judged graph that cites it through `external_edges` and loses the end still fails. The vendor brings no new file.
+In the `gate` profile, the SHOULD schema, `tools/kg_validate.py`, `tools/kg_gate.py`, `locale/`, `ADOPTING.md`,
+`spec/release.json` and the table `spec/kg-contract-identities.json` (which gains the 4.34 identity with the tag
+4.71.0) change; the full release gains 17 conformance cases and loses 1 (the suite goes from 1052 to 1068). Bring the
+release with `python3 -I -B vendor/kg-ssot/tools/kg_vendor.py update --tag kg-ssot-v4.71.0 --source
+https://github.com/marciocar/kg-ssot`. `strict-1` does not change.
+
 From `kg-ssot-v4.69.0` to `kg-ssot-v4.70.0`, nothing is required for the gate: the contract (v4.33), its identity and
 the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. Two things change for
 you. `tools/kg_gate.py` gains `--staged`, the pre-commit mode: it judges what the git index carries, the staged graphs

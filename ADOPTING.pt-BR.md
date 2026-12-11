@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:2a190a8bb4f5332b -->
+<!-- translation-of: ADOPTING.md sha256:b382564b29ad5244 -->
 # Adotar o contrato KG-SSOT
 
 [English](ADOPTING.md) | **Português (Brasil)**
@@ -465,6 +465,34 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.70.0` para a `kg-ssot-v4.71.0`, entra o contrato v4.34, só SHOULD: nenhum grafo que
+passava reprova, e nenhum veredito MUST muda. O perfil de verificação (`x_verification`, v4.33) passa a dizer de quem
+é a verdade externa e por que uma conferência ficou unverifiable, por uma decisão selada em 2026-12-11 que se apoia nas normas
+internacionais de auditoria de evidência de auditoria e de confirmação externa, ISA 500 e ISA 505 (manual, capítulos 3
+e 4): duas chaves opcionais, `external_relation` (`third_party`, `organization` ou `self`) e `unresolved_reason` (texto
+não vazio), e um aviso do leitor, `integrity.verification-diverged-without-third-party` (o verdict `diverged` com
+`external_truth` não vazio e `external_relation` `self` ou `organization`: essa fonte não refuta sozinha, então a
+`divergence` diz em que mais a refutação se apoia, ou a confiança baixa). Sem `external_relation`, nada alerta. **Um código troca por outro:** o
+`form.exclusive.node.x_verification` sai, e `external_truth` com o verdict `unverifiable` e sem `unresolved_reason`
+passa a alertar como `form.required.node.x_verification.unresolved_reason`. O contrato SHOULD muda, então o gate
+imprime uma vez o aviso `· identity`, e o `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update` grava a identidade
+nova. Os códigos novos olham só o próprio nó, que o hash do nó cobre, e por isso são dívida herdada num nó intacto
+(`INHERIT_SINCE` 4.34), não piora, e o código que saiu deixa a `INHERIT_SINCE`. Se a sua linha de base guarda a dívida
+por código, ela vê o `form.exclusive.node.x_verification` sumir e o
+`form.required.node.x_verification.unresolved_reason` aparecer no mesmo nó. Se ainda acusar isso como piora,
+acrescente o `unresolved_reason` ao perfil, ou registre com o motivo, `python3 -I -B vendor/kg-ssot/tools/kg_gate.py
+--update --accept-regression "contrato v4.34: o unresolved_reason substitui o aviso exclusivo, dívida que já
+existia"`. Medido em 2026-12-11, nenhum grafo rastreado deste repositório fora da suíte e das fixtures de teste, nem do
+primeiro adotante no head daquele dia, tem `external_truth` com o verdict `unverifiable` ou usa `external_relation`,
+então ninguém ganha dívida nova hoje. A release também corrige o `tools/kg_gate.py --staged`, que quebrava com rc 2
+num grafo excluído do índice do git que não é UTF-8: agora esse grafo não é julgado, como no modo completo, e um grafo
+julgado que o cita por `external_edges` e perde a ponta ainda reprova. O vendor não traz arquivo novo. No perfil
+`gate`, mudam o schema SHOULD, o `tools/kg_validate.py`, o `tools/kg_gate.py`, o `locale/`, o `ADOPTING.md`, o
+`spec/release.json` e a tabela `spec/kg-contract-identities.json` (que ganha a identidade 4.34 com a tag 4.71.0); a
+release completa ganha 17 casos de conformidade e perde 1 (a suíte vai de 1052 a 1068). Traga a release com `python3
+-I -B vendor/kg-ssot/tools/kg_vendor.py update --tag kg-ssot-v4.71.0 --source https://github.com/marciocar/kg-ssot`.
+O `strict-1` não muda.
 
 Da `kg-ssot-v4.69.0` para a `kg-ssot-v4.70.0`, nada é obrigatório para o gate: o contrato (v4.33), a sua identidade e
 os vereditos são os mesmos, o gate não imprime aviso novo, e não há dívida de catraca para aceitar. Duas coisas mudam

@@ -5920,12 +5920,20 @@ msgid "x_verification goes on an evidence node (v4.33): the verification is a fa
 msgstr "x_verification vai num nó evidence (v4.33): a verificação é um fato observado por um caminho independente. A entrega que ela confere é outro nó, ligado por uma aresta que sai da verificação."
 
 #: tools/kg_validate.py
-msgid "Drop external_truth or change the verdict (v4.33): with an external truth at hand the check is confirmed or diverged; say in narrative what kept the comparison from being made."
-msgstr "Tire o external_truth ou mude o verdict (v4.33): com uma verdade externa à mão, a conferência dá confirmed ou diverged; diga na narrative o que impediu a comparação."
+msgid "Add unresolved_reason (v4.34): with an external truth and the verdict unverifiable, say why the check did not settle, such as a gap not yet reconciled (cut-off, timing or scope), a source that is not reachable or not knowledgeable, or a doubtful channel."
+msgstr "Acrescente o unresolved_reason (v4.34): com uma verdade externa e o verdict unverifiable, diga por que a conferência não fechou, como uma diferença ainda não reconciliada (corte, timing ou escopo), uma fonte inacessível ou que não conhece o assunto, ou um canal duvidoso."
 
 #: tools/kg_validate.py
-msgid "x_verification records a check of a delivery by an independent path, on an evidence node (v4.33): method (how it was checked), independent_path (the other query, source or clean-context verifier) and verdict (confirmed, diverged or unverifiable) are required; external_truth (what it was reconciled against) is optional, and divergence (the gap found) is required when the verdict is diverged. All are non-empty text."
-msgstr "x_verification registra a conferência de uma entrega por um caminho independente, num nó evidence (v4.33): method (como foi conferida), independent_path (a outra consulta, a outra fonte ou o verificador de contexto limpo) e verdict (confirmed, diverged ou unverifiable) são obrigatórias; external_truth (contra o que se reconciliou) é opcional, e divergence (a diferença achada) é obrigatória quando o verdict é diverged. Todas são texto não vazio."
+msgid "x_verification records a check of a delivery by an independent path, on an evidence node (v4.33): method (how it was checked), independent_path (the other query, source or clean-context verifier) and verdict (confirmed, diverged or unverifiable) are required; external_truth (what it was reconciled against) is optional, and divergence (the gap found) is required when the verdict is diverged. All are non-empty text. Since v4.34, external_relation (third_party, organization or self) says whose the external truth is, and unresolved_reason (non-empty text) says why the check stayed unverifiable; it is required with an external truth and the verdict unverifiable."
+msgstr "x_verification registra a conferência de uma entrega por um caminho independente, num nó evidence (v4.33): method (como foi conferida), independent_path (a outra consulta, a outra fonte ou o verificador de contexto limpo) e verdict (confirmed, diverged ou unverifiable) são obrigatórias; external_truth (contra o que se reconciliou) é opcional, e divergence (a diferença achada) é obrigatória quando o verdict é diverged. Todas são texto não vazio. Desde o v4.34, external_relation (third_party, organization ou self) diz de quem é a verdade externa, e unresolved_reason (texto não vazio) diz por que a conferência ficou unverifiable; é obrigatória com uma verdade externa e o verdict unverifiable."
+
+#: tools/kg_validate.py
+msgid "The verification is diverged, and its external truth is not a third party's (external_relation is self or organization): that source does not refute on its own."
+msgstr "A verificação está diverged, e a verdade externa dela não é de terceiro (o external_relation é self ou organization): essa fonte não refuta sozinha."
+
+#: tools/kg_validate.py
+msgid "An external truth refutes on its own only when it comes from a knowledgeable third party (v4.34). If the refutation stands on something else, such as the independent path, say so in divergence and keep the verdict. If it stands only on a source of your own organization or of the author, lower the confidence or investigate the gap before refuting."
+msgstr "A verdade externa só refuta sozinha quando vem de um terceiro que conhece o assunto (v4.34). Se a refutação se apoia em outra coisa, como o caminho independente, diga isso na divergence e mantenha o verdict. Se ela se apoia só numa fonte da sua própria organização ou do autor, baixe a confiança ou investigue a diferença antes de refutar."
 
 #: tools/kg_vocab.py
 msgid "when {conditions}"

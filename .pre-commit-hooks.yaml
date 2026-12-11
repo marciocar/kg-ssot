@@ -1,6 +1,6 @@
 # Hooks for the pre-commit framework (https://pre-commit.com). Use from a .pre-commit-config.yaml:
 #   - repo: https://github.com/marciocar/kg-ssot
-#     rev: kg-ssot-v4.70.0
+#     rev: kg-ssot-v4.71.0
 #     hooks:
 #       - id: kg-gate-staged
 - id: kg-gate-staged

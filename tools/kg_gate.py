@@ -1344,12 +1344,23 @@ _VERIFICATION_FORM = {
     "pattern": ("method", "independent_path", "external_truth", "divergence", "key"),
     "enum": ("verdict",),
     "misplaced": ("",),
-    "exclusive": ("",),
 }
 INHERIT_SINCE.update({f"form.{kind}.node.x_verification{'.' + field if field else ''}": "4.33"
                       for kind, fields in _VERIFICATION_FORM.items() for field in fields})
 INHERIT_SINCE.update({"integrity.verification-without-delivery": "4.33",
                       "integrity.verification-verdict-edge-mismatch": "4.33"})
+# v4.34: a relação da verdade externa com o autor e o motivo do unverifiable. O form.exclusive.node.x_verification saiu
+# do contrato (ninguém mais o emite, e a dívida que o citava cai); os códigos novos olham só o próprio nó, inclusive o
+# aviso de refutação sem terceiro, que lê o verdict e o external_relation do nó e nenhuma aresta.
+_VERIFICATION_FORM_434 = {
+    "required": ("unresolved_reason",),
+    "type": ("unresolved_reason",),
+    "pattern": ("unresolved_reason",),
+    "enum": ("external_relation",),
+}
+INHERIT_SINCE.update({f"form.{kind}.node.x_verification.{field}": "4.34"
+                      for kind, fields in _VERIFICATION_FORM_434.items() for field in fields})
+INHERIT_SINCE["integrity.verification-diverged-without-third-party"] = "4.34"
 
 
 def _canon_edge(edge):
@@ -2196,17 +2207,23 @@ def staged_check(repo, exclude, skip_vendor=True, codes=TOUCHED_CODES):
         return head, [], [], [], [], []
     listed = [n for n in _git_out(repo, "ls-files", "-z").stdout.decode("utf-8").split("\0") if n]
     vendors = kg_validate.vendor_dirs(listed)
-    texts = {}
+    texts, unreadable = {}, set()
     for name, data in _index_blobs(repo).items():
         text = _decoded(data)
         if text is None:
+            # SAC-1115: o grafo excluído (os excludes, como */fixtures/*) ou de vendor não é julgado, como no modo
+            # completo, que nem o lê; ilegível, fica fora do corpus do índice em vez de derrubar todo commit. O julgado
+            # ilegível segue quebrado.
+            if not selected(name, exclude) or (skip_vendor and kg_validate.in_vendor(name, vendors)):
+                unreadable.add(name)  # fora do corpus, mas ainda conta como mudado para os dependentes reversos
+                continue
             raise Broken(_("graph in the git index is not readable as UTF-8: {name}").format(name=name))
         texts[name] = kg_validate.as_source(name, text)
     names = sorted(texts)
     judged_pool = {n for n in names if selected(n, exclude) and not (skip_vendor and kg_validate.in_vendor(n, vendors))}
+    moved = {n for n in staged if n in texts or n in unreadable} | removed
     staged = {n for n in staged if n in texts}
     mine = sorted(staged & judged_pool)
-    moved = staged | removed
     reverse = sorted(n for n in judged_pool - staged if kg_validate.external_targets(texts[n]) & moved)
     # o corpus visto pelo índice, só com os grafos que os julgados citam (como o modo da catraca): parsear o corpus
     # inteiro para montar os ids custava o mesmo que validar tudo (medido: 20 s no corpus do core)
