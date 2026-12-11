@@ -1,0 +1,16 @@
+# Hooks for the pre-commit framework (https://pre-commit.com). Use from a .pre-commit-config.yaml:
+#   - repo: https://github.com/marciocar/kg-ssot
+#     rev: kg-ssot-v4.70.0
+#     hooks:
+#       - id: kg-gate-staged
+- id: kg-gate-staged
+  name: kg-ssot gate (staged graphs)
+  description: >-
+    Judges the .kg.yaml and .kg.json graphs in the git index against the KG-SSOT contract: the MUST of each staged
+    graph against the corpus of the index, the broken external end in every graph that cites a staged one, and the
+    debt of the nodes touched since HEAD.
+  entry: kg-gate --staged
+  language: python
+  pass_filenames: false
+  always_run: true
+  require_serial: true
