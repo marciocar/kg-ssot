@@ -10,6 +10,26 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.72.0] - 2026-12-11
+
+Nenhuma mudança de contrato (segue v4.34) e nenhuma mudança de veredito de comando existente: o `kg_audit` ganha uma
+visão que dispõe qualquer perfil `x_` numa planilha derivada do grafo. A identidade do contrato não muda, e o gate não
+traz dívida de catraca para aceitar. O que o consumidor vê é novo: o `kg_audit --view profile --profile <chave>`, com
+schema JSON próprio (`spec/audit-profile.schema.json`); as outras visões e comandos não mudam.
+
+### Adicionado
+
+- **`kg_audit --view profile`: qualquer perfil `x_` como planilha derivada do grafo.** O `--profile <chave>` dá uma
+  linha por nó que tem o perfil em mapa: as colunas fixas Grafo, Nó, Rótulo, Status e Tipo, e depois uma coluna por
+  chave do perfil (o mapa aninhado achatado por ponto, como `vigencia.de`, e a lista como texto). O XLSX tem uma aba
+  por grafo de origem (o nome saneado, cortado em 31 caracteres e desempatado) e a aba comparativa, ordenada pelo
+  `--group-by <campo>` ou chamada `Todos` sem ele (`All` na saída em inglês); csv (com a fórmula neutralizada), json
+  (schema próprio, `kg-ssot.audit-profile/1`, em `spec/audit-profile.schema.json`) e human também valem. A falha é
+  fechada no MUST de todo grafo que cita a chave do perfil (rc 2), duas chaves que caem na mesma coluna dão rc 2, e `--questionnaire`, `--column`, `--as-of`, `--fail-on-gap`, o
+  `--profile` sem a visão e um `--group-by` que não é coluna dão rc 2. A saída é determinística. O caso de uso é a
+  tabela de preço: cada item cobrado é um nó com um perfil `x_`, e a planilha nunca diverge do grafo. O nome do perfil é
+  escolha do adotante até o contrato ter um canônico.
+
 ## [4.71.0] - 2026-12-11
 
 Contrato v4.34, só SHOULD: nenhum grafo que passava reprova, e nenhum veredito MUST muda. O perfil de verificação

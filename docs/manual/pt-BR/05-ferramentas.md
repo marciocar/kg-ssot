@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/05-tools.md sha256:69fa89061739a23e -->
+<!-- translation-of: docs/manual/05-tools.md sha256:c5ec20351323d84f -->
 # 5. Ferramentas
 
 [English](../05-tools.md) | **Português (Brasil)**
@@ -386,7 +386,7 @@ commit (um grafo apagado não é arquivo staged, e o hook ainda tem de rodar), s
 
 ```yaml
 - repo: https://github.com/marciocar/kg-ssot
-  rev: kg-ssot-v4.71.0
+  rev: kg-ssot-v4.72.0
   hooks:
     - id: kg-gate-staged
 ```
@@ -2099,6 +2099,60 @@ python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --format csv --view evid
   `--fail-on-gap`, quando um item tem lacuna ou algo foi pulado, e 2 com entrada quebrada, o que inclui o grafo que
   reprova no MUST. O `xlsx` pede `--output`. Dê o corpus com
   `--root`: a aresta para outro grafo se resolve pelo caminho a partir da raiz.
+
+### Um perfil como planilha: `--view profile` (4.72.0)
+
+Algumas tabelas vivem melhor no grafo que numa planilha, como a tabela de preço. Cada item cobrado é um nó com um
+perfil `x_`, e o `--view profile --profile <chave>` dispõe o perfil numa planilha. A planilha sai do grafo, então nunca
+diverge dele. O nome do perfil é escolha sua até o contrato ter um perfil canônico para isso. Aqui ele é o
+`x_price_item`:
+
+```yaml
+  - id: PRECO_CONSULTA
+    node_type: claim
+    plane: DEV
+    status: open
+    impact: 2
+    confidence: 0.9
+    label: "Consulta, por consulta respondida."
+    x_price_item:
+      categoria: uso
+      unidade: por_consulta
+      faixas: [{de: 1, ate: 1000, valor: 0.10}, {de: 1001, ate: null, valor: 0.05}]
+      vigencia: {de: "2026-01-01", ate: null}
+```
+
+```bash
+python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile x_price_item --format csv --group-by categoria
+python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile x_price_item --format xlsx --output precos.xlsx
+```
+
+Com um segundo item (`PRECO_ASSENTO`, categoria `licenca`), o CSV em pt-BR é:
+
+```text
+Grafo,Nó,Rótulo,Status,Tipo,categoria,unidade,faixas,vigencia.de,vigencia.ate
+precos.kg.yaml,PRECO_ASSENTO,"Assento, por usuário e mês.",open,claim,licenca,por_usuario_mes,"{""ate"": null, ""de"": 1, ""valor"": 20}",2026-01-01,2026-12-31
+precos.kg.yaml,PRECO_CONSULTA,"Consulta, por consulta respondida.",open,claim,uso,por_consulta,"{""ate"": 1000, ""de"": 1, ""valor"": 0.1}; {""ate"": null, ""de"": 1001, ""valor"": 0.05}",2026-01-01,
+```
+
+- **Uma linha por nó** que tem o perfil em mapa. O nó sem a chave, ou com ela como texto ou lista, fica de fora.
+- **As colunas.** Grafo, Nó, Rótulo, Status e Tipo são fixas. Depois vem uma coluna por chave do perfil, na ordem da
+  primeira aparição. O mapa aninhado é achatado por ponto (`vigencia.de`), e a lista vira texto, com os itens separados
+  por `; `.
+- **Os formatos.** O `xlsx` tem uma aba por grafo de origem e, por último, a aba comparativa. A aba do grafo leva o
+  nome do arquivo sem `.kg.yaml`, com os caracteres que o Excel recusa trocados, cortado em 31 caracteres e com um
+  sufixo quando dois nomes empatam. O apóstrofo na ponta sai, e `History`, nome que o Excel reserva, ganha um `_`. A aba
+  comparativa é ordenada pelo `--group-by <campo>` e se chama `Por <campo>`, ou se chama `Todos` sem ele (`By <field>` e
+  `All` na saída em inglês). O número é ordenado pelo valor, o texto em ordem natural, e o nó sem o campo vem por
+  último. O `csv` leva a aba comparativa, com a fórmula neutralizada por um apóstrofo, como no pacote. O `json` tem
+  schema próprio, `kg-ssot.audit-profile/1` (`spec/audit-profile.schema.json`). O `human` também vale. Os mesmos grafos
+  dão os mesmos bytes.
+- **Falha fechada, e recusa o que não faz sentido.** O grafo que cita a chave do perfil e reprova no MUST dá rc 2, como
+  no pacote, mesmo quando a falha derruba o próprio nó (um id duplicado). Duas chaves que caem na mesma coluna, como
+  uma `"a.b"` literal ao lado de uma `a: {b: …}` aninhada, dão rc 2 em vez de perder uma delas. `--questionnaire`,
+  `--column`, `--as-of` e `--fail-on-gap` dão rc 2 com `--view profile`. O mesmo vale para `--profile` ou `--group-by`
+  sem `--view profile`, e para um `--group-by` que não é coluna do perfil. O grafo que não se lê dá uma planilha
+  parcial, rc 1 e uma linha `UNREADABLE` no stderr.
 
 ## `kg_trace.py`: o trace que não resolve (4.25.0)
 

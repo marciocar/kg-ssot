@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:b382564b29ad5244 -->
+<!-- translation-of: ADOPTING.md sha256:a5a61658ce169ced -->
 # Adotar o contrato KG-SSOT
 
 [English](ADOPTING.md) | **Português (Brasil)**
@@ -465,6 +465,17 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.71.0` para a `kg-ssot-v4.72.0`, nada é obrigatório para o gate: o contrato (v4.34), a sua identidade e
+os vereditos são os mesmos, o gate não imprime aviso novo, e não há dívida de catraca para aceitar. O que muda está na
+release completa, fora do gate: o `tools/kg_audit.py` ganha o `--view profile --profile <chave>`, que dispõe qualquer
+perfil `x_` numa planilha derivada do grafo, uma linha por nó que tem o perfil e uma coluna por chave dele, em xlsx,
+csv, json e human (manual, capítulo 5). O caso de uso é a tabela de preço: cada item cobrado é um nó com um perfil
+`x_`, e a planilha nunca diverge do grafo. A saída json tem schema próprio, o `spec/audit-profile.schema.json`, novo na
+release completa. No perfil `gate`, mudam o `locale/`, o `ADOPTING.md`, o `spec/release.json` e a tabela
+`spec/kg-contract-identities.json` (que ganha a tag 4.72.0 na identidade 4.34), e o vendor não traz arquivo novo.
+Traga a release com `python3 -I -B vendor/kg-ssot/tools/kg_vendor.py update --tag kg-ssot-v4.72.0 --source
+https://github.com/marciocar/kg-ssot`.
 
 Da `kg-ssot-v4.70.0` para a `kg-ssot-v4.71.0`, entra o contrato v4.34, só SHOULD: nenhum grafo que
 passava reprova, e nenhum veredito MUST muda. O perfil de verificação (`x_verification`, v4.33) passa a dizer de quem

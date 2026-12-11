@@ -465,6 +465,17 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.71.0` to `kg-ssot-v4.72.0`, nothing is required for the gate: the contract (v4.34), its identity and
+the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. What changes is in the
+full release, outside the gate: `tools/kg_audit.py` gains `--view profile --profile <key>`, which lays any `x_` profile
+out as a spreadsheet derived from the graph, one row per node that has the profile and one column per key of it, in
+xlsx, csv, json and human (manual, chapter 5). The use case is a price table: each billed item is a node with an `x_`
+profile, and the spreadsheet never drifts from the graph. The json output has its own schema,
+`spec/audit-profile.schema.json`, new in the full release. In the `gate` profile, `locale/`, `ADOPTING.md`,
+`spec/release.json` and the table `spec/kg-contract-identities.json` (which gains the tag 4.72.0 on the 4.34 identity)
+change, and the vendor brings no new file. Bring the release with `python3 -I -B vendor/kg-ssot/tools/kg_vendor.py
+update --tag kg-ssot-v4.72.0 --source https://github.com/marciocar/kg-ssot`.
+
 From `kg-ssot-v4.70.0` to `kg-ssot-v4.71.0`, contract v4.34 comes in, SHOULD only: no graph that
 passed fails, and no MUST verdict changes. The verification profile (`x_verification`, v4.33) learns whose the
 external truth is and why a check stayed unverifiable, by a decision sealed on 2026-12-11 that draws on the

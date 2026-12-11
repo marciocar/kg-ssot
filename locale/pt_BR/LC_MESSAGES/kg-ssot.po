@@ -3640,8 +3640,8 @@ msgid "Skipped"
 msgstr "Pulados"
 
 #: tools/kg_audit.py
-msgid "csv: the questions (one row per item), the evidence (one row per item and evidence), or what was skipped"
-msgstr "csv: as perguntas (uma linha por item), a evidência (uma linha por item e evidência) ou o que foi pulado"
+msgid "csv: the questions (one row per item), the evidence (one row per item and evidence), or what was skipped; profile: one row per node with the --profile key, in any format"
+msgstr "csv: as perguntas (uma linha por item), a evidência (uma linha por item e evidência) ou o que foi pulado; profile: uma linha por nó com a chave do --profile, em qualquer formato"
 
 #: tools/kg_audit.py
 msgid "rc 1 when an item has a gap or something was skipped"
@@ -3650,6 +3650,57 @@ msgstr "rc 1 quando um item tem lacuna ou algo foi pulado"
 #: tools/kg_audit.py
 msgid "· {n} skipped: see --view skipped"
 msgstr "· {n} pulado(s): veja --view skipped"
+
+#: tools/kg_audit.py
+msgid "--group-by {field} is not a column of the {key} profile (columns: {columns})"
+msgstr "--group-by {field} não é uma coluna do perfil {key} (colunas: {columns})"
+
+msgid "two keys of the {key} profile fall in the same column {column}: rename one"
+msgstr "duas chaves do perfil {key} caem na mesma coluna {column}: renomeie uma"
+
+#: tools/kg_audit.py
+msgid "--profile and --group-by go with --view profile"
+msgstr "--profile e --group-by vão com --view profile"
+
+#: tools/kg_audit.py
+msgid "--view profile does not take --questionnaire, --column, --as-of or --fail-on-gap"
+msgstr "--view profile não aceita --questionnaire, --column, --as-of nem --fail-on-gap"
+
+#: tools/kg_audit.py
+msgid "--view profile needs --profile with an x_ key"
+msgstr "--view profile pede --profile com uma chave x_"
+
+#: tools/kg_audit.py
+msgid "All"
+msgstr "Todos"
+
+#: tools/kg_audit.py
+msgid "By {field}"
+msgstr "Por {field}"
+
+#: tools/kg_audit.py
+msgid "Graph"
+msgstr "Grafo"
+
+#: tools/kg_audit.py
+msgid "Type"
+msgstr "Tipo"
+
+#: tools/kg_audit.py
+msgid "with --view profile, the profile column the comparison sheet is ordered by"
+msgstr "com --view profile, a coluna do perfil que ordena a planilha comparativa"
+
+#: tools/kg_audit.py
+msgid "with --view profile, the x_ key of the node profile to project (one column per key)"
+msgstr "com --view profile, a chave x_ do perfil do nó a projetar (uma coluna por chave)"
+
+#: tools/kg_audit.py
+msgid "{file} does not pass the contract MUST ({codes}): the view would read it wrong; see kg_validate.py {file}"
+msgstr "{file} não passa no MUST do contrato ({codes}): a visão o leria errado; veja kg_validate.py {file}"
+
+#: tools/kg_audit.py
+msgid "· {n} node(s) with the profile"
+msgstr "· {n} nó(s) com o perfil"
 
 #: tools/kg_criterion.py
 msgid "exactly one of ref and text is needed"

@@ -10,6 +10,26 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.72.0] - 2026-12-11
+
+No contract change (it stays v4.34) and no verdict change for any existing command: `kg_audit` gains a view that
+lays any `x_` profile out as a spreadsheet derived from the graph. The contract identity does not change, and the gate
+brings no ratchet debt to accept. What a consumer can see is new: `kg_audit --view profile --profile <key>`, with its
+own JSON schema (`spec/audit-profile.schema.json`); the other views and commands do not change.
+
+### Added
+
+- **`kg_audit --view profile`: any `x_` profile as a spreadsheet derived from the graph.** `--profile <key>` gives one
+  row per node that has the profile as a map: the fixed columns Graph, Node, Label, Status and Type, then one column
+  per key of the profile (a nested map flattened by dot, such as `valid.from`, and a list as text). The XLSX has one
+  sheet per source graph (the name sanitized, cut at 31 characters and made unique) and a comparison sheet, ordered by
+  `--group-by <field>` or named `All` without it; csv (with formulas neutralized), json (its own schema,
+  `kg-ssot.audit-profile/1`, in `spec/audit-profile.schema.json`) and human also work. It fails closed on the MUST of
+  every graph that mentions the profile key (rc 2), two keys that fall in the same column give rc 2, and `--questionnaire`, `--column`, `--as-of`,
+  `--fail-on-gap`, `--profile` without the view, and a `--group-by` that is not a column give rc 2. The output is
+  deterministic. The use case is a price table: each billed item is a node with an `x_` profile, and the spreadsheet
+  never drifts from the graph. The profile name is the adopter's choice until the contract has a canonical one.
+
 ## [4.71.0] - 2026-12-11
 
 Contract v4.34, SHOULD only: no graph that passed fails, and no MUST verdict changes. The verification profile
