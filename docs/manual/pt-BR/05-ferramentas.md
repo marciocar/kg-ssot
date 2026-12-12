@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/05-tools.md sha256:c5ec20351323d84f -->
+<!-- translation-of: docs/manual/05-tools.md sha256:cbd3caa7dbfd588a -->
 # 5. Ferramentas
 
 [English](../05-tools.md) | **Português (Brasil)**
@@ -279,7 +279,7 @@ As últimas linhas:
 
 ```text
 —
-latest: 1068/1068 (reprova)
+latest: 1087/1087 (reprova)
 optional: 10/24 (só reporta)
 ```
 
@@ -386,7 +386,7 @@ commit (um grafo apagado não é arquivo staged, e o hook ainda tem de rodar), s
 
 ```yaml
 - repo: https://github.com/marciocar/kg-ssot
-  rev: kg-ssot-v4.72.0
+  rev: kg-ssot-v4.73.0
   hooks:
     - id: kg-gate-staged
 ```
@@ -2104,8 +2104,9 @@ python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --format csv --view evid
 
 Algumas tabelas vivem melhor no grafo que numa planilha, como a tabela de preço. Cada item cobrado é um nó com um
 perfil `x_`, e o `--view profile --profile <chave>` dispõe o perfil numa planilha. A planilha sai do grafo, então nunca
-diverge dele. O nome do perfil é escolha sua até o contrato ter um perfil canônico para isso. Aqui ele é o
-`x_price_item`:
+diverge dele. Qualquer chave `x_` serve. Para a tabela de preço, o contrato tem o perfil canônico `x_price_item`
+desde o v4.35 ([capítulo 4](04-contrato.md#o-item-de-tabela-de-preço-contrato-v435-release-4730)): ele julga só o preço, em texto decimal
+entre aspas, e a moeda da ISO 4217, e as outras chaves são suas:
 
 ```yaml
   - id: PRECO_CONSULTA
@@ -2116,28 +2117,28 @@ diverge dele. O nome do perfil é escolha sua até o contrato ter um perfil can�
     confidence: 0.9
     label: "Consulta, por consulta respondida."
     x_price_item:
-      categoria: uso
-      unidade: por_consulta
-      faixas: [{de: 1, ate: 1000, valor: 0.10}, {de: 1001, ate: null, valor: 0.05}]
-      vigencia: {de: "2026-01-01", ate: null}
+      category: uso
+      unit_text: por_consulta
+      tiers: [{up_to: 1000, unit_amount: "0.10"}, {up_to: null, unit_amount: "0.05"}]
+      valid: {from: "2026-01-01", to: null}
 ```
 
 ```bash
-python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile x_price_item --format csv --group-by categoria
+python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile x_price_item --format csv --group-by category
 python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile x_price_item --format xlsx --output precos.xlsx
 ```
 
 Com um segundo item (`PRECO_ASSENTO`, categoria `licenca`), o CSV em pt-BR é:
 
 ```text
-Grafo,Nó,Rótulo,Status,Tipo,categoria,unidade,faixas,vigencia.de,vigencia.ate
-precos.kg.yaml,PRECO_ASSENTO,"Assento, por usuário e mês.",open,claim,licenca,por_usuario_mes,"{""ate"": null, ""de"": 1, ""valor"": 20}",2026-01-01,2026-12-31
-precos.kg.yaml,PRECO_CONSULTA,"Consulta, por consulta respondida.",open,claim,uso,por_consulta,"{""ate"": 1000, ""de"": 1, ""valor"": 0.1}; {""ate"": null, ""de"": 1001, ""valor"": 0.05}",2026-01-01,
+Grafo,Nó,Rótulo,Status,Tipo,category,unit_text,tiers,valid.from,valid.to
+precos.kg.yaml,PRECO_ASSENTO,"Assento, por usuário e mês.",open,claim,licenca,por_usuario_mes,"{""unit_amount"": ""20"", ""up_to"": null}",2026-01-01,2026-12-31
+precos.kg.yaml,PRECO_CONSULTA,"Consulta, por consulta respondida.",open,claim,uso,por_consulta,"{""unit_amount"": ""0.10"", ""up_to"": 1000}; {""unit_amount"": ""0.05"", ""up_to"": null}",2026-01-01,
 ```
 
 - **Uma linha por nó** que tem o perfil em mapa. O nó sem a chave, ou com ela como texto ou lista, fica de fora.
 - **As colunas.** Grafo, Nó, Rótulo, Status e Tipo são fixas. Depois vem uma coluna por chave do perfil, na ordem da
-  primeira aparição. O mapa aninhado é achatado por ponto (`vigencia.de`), e a lista vira texto, com os itens separados
+  primeira aparição. O mapa aninhado é achatado por ponto (`valid.from`), e a lista vira texto, com os itens separados
   por `; `.
 - **Os formatos.** O `xlsx` tem uma aba por grafo de origem e, por último, a aba comparativa. A aba do grafo leva o
   nome do arquivo sem `.kg.yaml`, com os caracteres que o Excel recusa trocados, cortado em 31 caracteres e com um

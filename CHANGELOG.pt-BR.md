@@ -10,6 +10,62 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.73.0] - 2026-12-12
+
+Contratos v4.35 e v4.36, só SHOULD: nenhum grafo que passava reprova, e nenhum veredito MUST muda. O item de tabela
+de preço ganha um perfil canônico, o `x_price_item`, só com o núcleo que uma decisão selada em 2026-12-11 assentou, e
+o perfil de verificação pede de quem é a verdade externa sempre que houver uma. O `strict-1` não muda. O contrato
+SHOULD muda, então o gate imprime o aviso `· identidade` uma vez; os códigos novos são dívida herdada num nó intacto.
+O que o consumidor vê é novo: os avisos do `x_price_item`, o `form.required.node.x_verification.external_relation` e a
+correção da dívida herdada do gate para um código que se repete no nó. A suíte vai de 1068 a 1087 casos.
+
+### Adicionado
+
+- **Contrato v4.35: o item de tabela de preço, `x_price_item`.** Um perfil de nó aberto, em qualquer nó: não fecha as
+  chaves e não exige campo, e o perfil que não é mapa não é julgado.
+  - **O preço é texto decimal.** `price`, `unit_amount` e `flat_amount`, no perfil e em cada item de `tiers`, vão como
+    texto decimal entre aspas (`"0.10"`, `"-1.75"`, `"300"`), na unidade maior da moeda. O número sem aspas alerta
+    como `form.type.node.x_price_item.<campo>`: o YAML lê `0.1` como ponto flutuante binário, e `0.1 + 0.2` dá
+    `0.30000000000000004`. O texto que não é decimal (vírgula, expoente, símbolo de moeda) alerta como
+    `form.pattern.node.x_price_item.<campo>`. Em `tiers`, o campo é `tiers.unit_amount` ou `tiers.flat_amount`.
+  - **O item não é arredondado, e o arredondamento é do faturamento.** O preço não tem teto de casas. O modo, a etapa
+    e o incremento do arredondamento são regra da fatura, fora do item, e o contrato não prescreve modo.
+  - **A moeda é a ISO 4217 em maiúsculas.** `price_currency` tem três letras A-Z; fora disso, alerta como
+    `form.pattern.node.x_price_item.price_currency` (minúsculas, como `brl`) ou
+    `form.type.node.x_price_item.price_currency` (um número, como 986).
+  - **Texto livre, e a fonte no `provenance`.** A categoria e as outras chaves são livres; a fonte com a página vai no
+    `provenance` do nó, sem campo novo. Pacote, mínimo ou máximo com período, `unit_code` e a precedência entre
+    vigências ficam fora do perfil até uma fonte os assentar.
+  - **O que o seu gate vê.** O contrato SHOULD muda, então o gate imprime o aviso `· identidade` uma vez, e o
+    `kg_gate.py --update` grava a identidade nova. Os códigos novos olham só o próprio nó, então entram no
+    `INHERIT_SINCE` (v4.35): num nó intacto são dívida herdada, não piora. O gate agora conta cada ocorrência de um
+    código no nó ao decidir a herança, então o nó cujas três faixas levam número sem aspas é herdado inteiro. Medido em
+    2026-12-11, nenhum grafo rastreado deste repositório fora da suíte e das fixtures de teste, nem do core no head
+    daquele dia, usa `x_price_item` como chave, então ninguém ganha dívida nova hoje. A suíte ganha 15 casos em
+    `latest/form/price-item/`, seis deles das três linhas sintéticas que o hub do pedido mandou: vai de 1068 a 1083
+    casos.
+- **Contrato v4.36: a verdade externa pede a relação.** Um `x_verification` com `external_truth` em texto não vazio e
+  sem `external_relation` alerta como `form.required.node.x_verification.external_relation`, em qualquer verdict.
+  Sem essa chave, o `integrity.verification-diverged-without-third-party` (v4.34) não pode disparar, e a refutação
+  contra uma fonte da própria organização passava calada, que é o caso que esse aviso existe para pegar. A sugestão
+  veio do primeiro adotante do perfil, e uma decisão selada em 2026-12-11 a fez só aviso. O `external_truth` vazio,
+  só com espaço ou fora de texto não pede a relação.
+  - **O que o seu gate vê.** O contrato SHOULD muda de novo, então o aviso `· identidade` e o `kg_gate.py --update`
+    cobrem as duas versões de uma vez. O código olha só o próprio nó, então entra no `INHERIT_SINCE` (v4.36): num nó
+    intacto é dívida herdada, não piora; o nó tocado é cobrado, e declarar o `external_relation` paga. Medido em
+    2026-12-11, nenhum nó de grafo rastreado deste repositório fora da suíte, nem do core no head daquele dia, traz
+    `x_verification.external_truth`, então ninguém ganha dívida nova hoje. A suíte ganha 4 casos em
+    `latest/form/verification/`, e cinco casos antigos passam a declarar a relação ou a listar o aviso novo, sem
+    mudar veredito: vai de 1083 a 1087 casos.
+
+### Corrigido
+
+- **CORREÇÃO: a dívida herdada do gate conta cada ocorrência de um código no nó.** Antes, o nó contava uma vez e era
+  comparado com as ocorrências do grafo inteiro, então um código herdável que se repete num nó saía como falso
+  `PIOROU` 0 → 1 num nó intacto. Isso já acontecia desde o v4.32 com o `form.type.node.x_decision.rejected.item`, um
+  por item de `rejected` que não é texto, e aconteceria com as faixas do `x_price_item`. Agora esse nó é dívida
+  trazida pelo contrato, e o nó tocado segue cobrado.
+
 ## [4.72.0] - 2026-12-11
 
 Nenhuma mudança de contrato (segue v4.34) e nenhuma mudança de veredito de comando existente: o `kg_audit` ganha uma

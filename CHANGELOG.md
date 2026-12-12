@@ -10,6 +10,65 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.73.0] - 2026-12-12
+
+Contracts v4.35 and v4.36, SHOULD only: no graph that passed fails, and no MUST verdict changes. The price table item
+gets a canonical profile, `x_price_item`, with only the core that a decision sealed on 2026-12-11 settled, and the
+verification profile asks whose the external truth is whenever there is one. `strict-1` does not change. The SHOULD
+contract changes, so the gate prints the `· identity` notice once; the new codes are inherited debt on an intact node.
+What a consumer can see is new: the `x_price_item` warnings, `form.required.node.x_verification.external_relation`,
+and the correction of the gate's inherited debt for a code that repeats in a node. The suite goes from 1068 to 1087
+cases.
+
+### Added
+
+- **Contract v4.35: the price table item, `x_price_item`.** An open node profile, on any node: it does not close its
+  keys and requires no field, and a profile that is not a map is not judged.
+  - **The price is decimal text.** `price`, `unit_amount` and `flat_amount`, in the profile and in each item of
+    `tiers`, go as decimal text in quotes (`"0.10"`, `"-1.75"`, `"300"`), in the major unit of the currency. A bare
+    number warns as `form.type.node.x_price_item.<field>`: YAML reads `0.1` as a binary float, and `0.1 + 0.2` gives
+    `0.30000000000000004`. Text that is not decimal (a comma, an exponent, a currency sign) warns as
+    `form.pattern.node.x_price_item.<field>`. In `tiers`, the field is `tiers.unit_amount` or `tiers.flat_amount`.
+  - **The item is not rounded, and rounding belongs to billing.** The price has no ceiling of decimal places. The
+    mode, the step and the increment of rounding are a rule of the invoice, outside the item, and the contract
+    prescribes no mode.
+  - **The currency is ISO 4217 in capitals.** `price_currency` is three letters A-Z; otherwise it warns as
+    `form.pattern.node.x_price_item.price_currency` (lowercase, such as `brl`) or
+    `form.type.node.x_price_item.price_currency` (a number, such as 986).
+  - **Free text, and the source in `provenance`.** The category and the other keys are free; the source with its page
+    goes in the node's `provenance`, with no new field. Packages, a minimum or maximum with a period, `unit_code` and
+    the precedence between validity periods stay out of the profile until a source settles them.
+  - **What your gate sees.** The SHOULD contract changes, so the gate prints the `· identity` notice once, and
+    `kg_gate.py --update` records the new identity. The new codes look only at the node itself, so they go in
+    `INHERIT_SINCE` (v4.35): on an intact node they are inherited debt, not a regression. The gate now counts every
+    occurrence of a code in a node when it decides the inheritance, so a node whose three tiers carry a bare number is
+    inherited whole. Measured on 2026-12-11, no tracked graph of this repository outside the suite and the test
+    fixtures, nor of the core at its head of that day, uses `x_price_item` as a key, so nobody gets new debt today. The
+    suite gains 15 cases in `latest/form/price-item/`, six of them from the three synthetic rows the requesting hub
+    sent: it goes from 1068 to 1083 cases.
+- **Contract v4.36: the external truth asks for its relation.** An `x_verification` with `external_truth` in text that
+  is not empty and no `external_relation` warns as `form.required.node.x_verification.external_relation`, in any
+  verdict. Without that key, `integrity.verification-diverged-without-third-party` (v4.34) cannot fire, so a
+  refutation on a source of the organization itself went unnoticed, which is the case that warning is there to catch.
+  The suggestion came from the first adopter of the profile, and a decision sealed on 2026-12-11 made it a warning
+  only. An empty, blank or non-text `external_truth` does not ask for the relation.
+  - **What your gate sees.** The SHOULD contract changes again, so the `· identity` notice and `kg_gate.py --update`
+    cover both versions at once. The code looks only at the node itself, so it goes in `INHERIT_SINCE` (v4.36): on an
+    intact node it is inherited debt, not a regression; a touched node is charged, and declaring `external_relation`
+    pays it. Measured on 2026-12-11, no node of a tracked graph of this repository outside the suite, nor of the core
+    at its head of that day, carries `x_verification.external_truth`, so nobody gets new debt today. The suite gains 4
+    cases in `latest/form/verification/`, and five older cases now declare the relation or list the new warning, with
+    no verdict change: it goes from 1083 to 1087 cases.
+
+### Fixed
+
+- **CORRECTION: the gate's inherited debt counts every occurrence of a code in a node.** Before, a node counted once
+  and was compared with the occurrences of the whole graph, so an inheritable code that repeats in one node came out
+  as a false `PIOROU` (worse) 0 → 1 on an intact node. This already happened since v4.32 with
+  `form.type.node.x_decision.rejected.item`, one per item of `rejected` that is not text, and it would happen with
+  `x_price_item` tiers. Now such a node is inherited debt brought by the contract, and a touched node is still
+  charged.
+
 ## [4.72.0] - 2026-12-11
 
 No contract change (it stays v4.34) and no verdict change for any existing command: `kg_audit` gains a view that

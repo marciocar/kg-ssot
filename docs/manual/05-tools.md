@@ -277,7 +277,7 @@ The last lines:
 
 ```text
 —
-latest: 1068/1068 (gates the rc)
+latest: 1087/1087 (gates the rc)
 optional: 10/24 (report only)
 ```
 
@@ -383,7 +383,7 @@ every commit (a deleted graph is not a staged file, and the hook still has to ru
 
 ```yaml
 - repo: https://github.com/marciocar/kg-ssot
-  rev: kg-ssot-v4.72.0
+  rev: kg-ssot-v4.73.0
   hooks:
     - id: kg-gate-staged
 ```
@@ -2137,8 +2137,9 @@ python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --format csv --view evid
 
 Some tables live better in the graph than in a spreadsheet, such as a price table. Each billed item is a node with an
 `x_` profile, and `--view profile --profile <key>` lays the profile out as a spreadsheet. The spreadsheet comes from
-the graph, so it never drifts from it. The profile name is your choice until the contract has a canonical profile
-for it. Here it is `x_price_item`:
+the graph, so it never drifts from it. Any `x_` key works. For a price table, the contract has the canonical profile
+`x_price_item` since v4.35 ([chapter 4](04-contract.md#the-price-table-item-contract-v435-release-4730)): it judges only the price, as
+decimal text in quotes, and the ISO 4217 currency, and the other keys are yours:
 
 ```yaml
   - id: PRICE_QUERY
@@ -2150,8 +2151,8 @@ for it. Here it is `x_price_item`:
     label: "Query, per answered query."
     x_price_item:
       category: usage
-      unit: per_query
-      tiers: [{from: 1, to: 1000, price: 0.10}, {from: 1001, to: null, price: 0.05}]
+      unit_text: per_query
+      tiers: [{up_to: 1000, unit_amount: "0.10"}, {up_to: null, unit_amount: "0.05"}]
       valid: {from: "2026-01-01", to: null}
 ```
 
@@ -2163,9 +2164,9 @@ python3 -I -B vendor/kg-ssot/tools/kg_audit.py --root . --view profile --profile
 With a second item (`PRICE_SEAT`, category `license`), the CSV is:
 
 ```text
-Graph,Node,Label,Status,Type,category,unit,tiers,valid.from,valid.to
-prices.kg.yaml,PRICE_SEAT,"Seat, per user and month.",open,claim,license,per_seat_month,"{""from"": 1, ""price"": 20, ""to"": null}",2026-01-01,2026-12-31
-prices.kg.yaml,PRICE_QUERY,"Query, per answered query.",open,claim,usage,per_query,"{""from"": 1, ""price"": 0.1, ""to"": 1000}; {""from"": 1001, ""price"": 0.05, ""to"": null}",2026-01-01,
+Graph,Node,Label,Status,Type,category,unit_text,tiers,valid.from,valid.to
+prices.kg.yaml,PRICE_SEAT,"Seat, per user and month.",open,claim,license,per_seat_month,"{""unit_amount"": ""20"", ""up_to"": null}",2026-01-01,2026-12-31
+prices.kg.yaml,PRICE_QUERY,"Query, per answered query.",open,claim,usage,per_query,"{""unit_amount"": ""0.10"", ""up_to"": 1000}; {""unit_amount"": ""0.05"", ""up_to"": null}",2026-01-01,
 ```
 
 - **One row per node** that has the profile as a map. A node without the key, or with the key as text or a list, stays

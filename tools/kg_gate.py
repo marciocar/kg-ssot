@@ -1218,13 +1218,15 @@ def profile_codes(name, path=None):
     return tuple(codes)
 
 
-def _node_debt(text, codes=TOUCHED_CODES):
+def _node_debt(text, codes=TOUCHED_CODES, counted=False):
     """(nós por id, {(id, código)} da dívida do --touched) de um grafo, ou (None, None) se ele não parseia.
 
     codes: os códigos cobrados, TOUCHED_CODES ou os de um perfil estrito. Os de coerência saem do lugar que o leitor dá;
     o form.* do SHOULD, do caminho do erro no nó (nodes[i]); o yaml.unquoted-date, que o leitor dá por arquivo, cai no
     nó cuja subárvore tem a data sem aspas (o parse a guarda como UnquotedDate). A data sem aspas fora de um nó (no meta,
-    numa aresta) não é de nó nenhum e não é cobrada por perfil: fica com o aviso do arquivo."""
+    numa aresta) não é de nó nenhum e não é cobrada por perfil: fica com o aviso do arquivo.
+    counted (v4.35): a dívida sai como Counter de (id, código) → ocorrências, para a herança comparar com a contagem
+    do grafo; o mesmo código repetido num nó (o preço sem aspas em cada faixa do x_price_item) conta cada vez."""
     _head, doc, err = kg_validate.parse_v1(text)
     if err or not isinstance(doc, dict):
         return None, None
@@ -1235,17 +1237,17 @@ def _node_debt(text, codes=TOUCHED_CODES):
             by_id[n["id"]] = n
             by_place[kg_validate.item_place("nodes", i, n)] = n["id"]
             by_index[i] = n["id"]
-    debt = {(by_place[place], code) for code, place in kg_validate.coherence_located(doc)
-            if code in codes and place in by_place}
+    debt = collections.Counter((by_place[place], code) for code, place in kg_validate.coherence_located(doc)
+                               if code in codes and place in by_place)
     if "yaml.unquoted-date" in codes:
-        debt |= {(nid, "yaml.unquoted-date") for nid, n in by_id.items() if kg_validate._has_unquoted_date(n)}
+        debt.update((nid, "yaml.unquoted-date") for nid, n in by_id.items() if kg_validate._has_unquoted_date(n))
     if any(c.startswith("form.") for c in codes):
         should = kg_validate._validator_at(str(kg_validate.CONTRACT_SHOULD))
         for e in should.iter_errors(doc):
             path = list(e.absolute_path)
             if len(path) >= 2 and path[0] == "nodes" and path[1] in by_index:
-                debt |= {(by_index[path[1]], c) for c in kg_validate.form_codes(e) if c in codes}
-    return by_id, debt
+                debt.update((by_index[path[1]], c) for c in kg_validate.form_codes(e) if c in codes)
+    return by_id, (debt if counted else set(debt))
 
 
 STAMP_FIELDS = ("verified_at", "verified_against")  # uma rodada de frescor carimba em massa e não paga a dívida do nó
@@ -1361,6 +1363,16 @@ _VERIFICATION_FORM_434 = {
 INHERIT_SINCE.update({f"form.{kind}.node.x_verification.{field}": "4.34"
                       for kind, fields in _VERIFICATION_FORM_434.items() for field in fields})
 INHERIT_SINCE["integrity.verification-diverged-without-third-party"] = "4.34"
+# v4.35: o núcleo do item de tabela de preço (o perfil x_price_item), julgado só pela forma de campos do próprio nó: o
+# preço fora de texto decimal (o número sem aspas, form.type, ou o texto que não é decimal, form.pattern) e a moeda fora
+# da ISO 4217 em maiúsculas. O nó intacto que já levava o perfil herda o aviso; o tocado é cobrado.
+_PRICE_ITEM_FIELDS_435 = ("price", "unit_amount", "flat_amount", "price_currency", "tiers.unit_amount",
+                          "tiers.flat_amount")
+INHERIT_SINCE.update({f"form.{kind}.node.x_price_item.{field}": "4.35"
+                      for kind in ("type", "pattern") for field in _PRICE_ITEM_FIELDS_435})
+# v4.36: a verdade externa sem a relação (external_truth em texto não vazio e sem external_relation), julgada só pelo
+# próprio nó. O nó intacto que já trazia a verdade externa sem a relação herda o aviso; o tocado é cobrado.
+INHERIT_SINCE["form.required.node.x_verification.external_relation"] = "4.36"
 
 
 def _canon_edge(edge):
@@ -1470,12 +1482,14 @@ def inherited_debt(base, measured, texts, hashes):
         rec = recs.get(name)
         if not here or rec is None or not isinstance(rec.get("nodes"), dict):
             continue  # grafo novo, ou registro sem hash: cobra como antes
-        _nodes, debt = _node_debt(texts[name], here)
+        _nodes, debt = _node_debt(texts[name], here, counted=True)
         if debt is None:
             continue
         now_hash, old_hash = hashes.get(name) or {}, rec["nodes"]
-        intact = collections.Counter(code for nid, code in debt
-                                     if nid in old_hash and old_hash[nid] == now_hash.get(nid))
+        intact = collections.Counter()  # ocorrências em nó intacto (v4.35: o código repetido no nó conta cada vez)
+        for (nid, code), k in debt.items():
+            if nid in old_hash and old_hash[nid] == now_hash.get(nid):
+                intact[code] += k
         counts = r.get("should_counts") or {c: 1 for c in r["should"]}
         for code in sorted(here):
             if node_gran:

@@ -513,7 +513,7 @@ as a node, so the graph shows which check ran, what it was reconciled against an
 | `independent_path` | req. Text that is not empty: the other path, such as another query, another source, or a clean-context verifier that gets only the question and the access, never the answer it checks |
 | `verdict` | req. `confirmed`, `diverged` or `unverifiable` |
 | `external_truth` | Text that is not empty: what the delivery was reconciled against, such as an invoice, a bank statement, the report of the source system (which is `organization`, not external), a known total or a sample checked by hand. Absent when there is none |
-| `external_relation` | `third_party`, `organization` or `self`: whose the external truth is (v4.34). `third_party` is a party outside the organization, such as the supplier's invoice or the bank statement. `organization` is internal to the organization: the report of its own source system is independent of the query path, but it is not external. `self` comes from the author of the delivery. Optional |
+| `external_relation` | `third_party`, `organization` or `self`: whose the external truth is (v4.34). `third_party` is a party outside the organization, such as the supplier's invoice or the bank statement. `organization` is internal to the organization: the report of its own source system is independent of the query path, but it is not external. `self` comes from the author of the delivery. Required when `external_truth` is given (v4.36) |
 | `unresolved_reason` | Text that is not empty: why the check stayed `unverifiable`, such as a cut-off, timing or scope gap not yet reconciled, a source that is not reachable or does not know the subject, or a doubtful channel (v4.34). Required when `external_truth` is given and the verdict is `unverifiable` |
 | `divergence` | Text that is not empty: the gap found between the delivery and the independent path, with the number and the unit inside the text. Required when the verdict is `diverged` |
 
@@ -603,7 +603,7 @@ Since v4.34, a third warning looks only at the node, not at its edges:
 non-empty `external_truth` and `external_relation` `self` or `organization`. Such a source does not refute on its own.
 If the refutation stands on something else, such as the independent path, `divergence` says so and the verdict stays.
 If it stands only on that source, lower the confidence or investigate the gap before refuting. Without a valid
-`external_truth`, `external_relation` describes nothing and is not compared. Without `external_relation`, nothing warns, so a graph written before v4.34 sees nothing new. A value outside the enum already warns in the
+`external_truth`, `external_relation` describes nothing and is not compared. Without `external_relation`, this integrity warning does not fire; since v4.36, the form asks for the key whenever `external_truth` is given, as `form.required.node.x_verification.external_relation`. A value outside the enum already warns in the
 profile, as `form.enum.node.x_verification.external_relation`, and is not compared.
 
 The verification of a measurement (`x_measurement`, v4.31) is the same node, with the edge to the measurement node:

@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/03-format.md sha256:0f54f5b58ba81bd4 -->
+<!-- translation-of: docs/manual/03-format.md sha256:7a75fcbfbc1fc79c -->
 # 3. Referência do formato
 
 [English](../03-format.md) | **Português (Brasil)**
@@ -512,7 +512,7 @@ entrega que ela confere é outro nó (em geral uma `claim`), ligado por uma ares
 | `independent_path` | obr. Texto não vazio: o outro caminho, como outra consulta, outra fonte ou um verificador de contexto limpo, que recebe só a pergunta e o acesso, nunca a resposta que confere |
 | `verdict` | obr. `confirmed`, `diverged` ou `unverifiable` |
 | `external_truth` | Texto não vazio: contra o que a entrega foi reconciliada, como a fatura, o extrato do banco, o relatório do sistema de origem (que é `organization`, não externo), um total conhecido ou uma amostra conferida à mão. Ausente quando não há |
-| `external_relation` | `third_party`, `organization` ou `self`: de quem é a verdade externa (v4.34). `third_party` é um terceiro fora da organização, como a fatura do fornecedor ou o extrato do banco. `organization` é interna à organização: o relatório do sistema de origem da própria empresa é independente do caminho da consulta, mas não é externo. `self` vem do próprio autor da entrega. Opcional |
+| `external_relation` | `third_party`, `organization` ou `self`: de quem é a verdade externa (v4.34). `third_party` é um terceiro fora da organização, como a fatura do fornecedor ou o extrato do banco. `organization` é interna à organização: o relatório do sistema de origem da própria empresa é independente do caminho da consulta, mas não é externo. `self` vem do próprio autor da entrega. Obrigatória quando há `external_truth` (v4.36) |
 | `unresolved_reason` | Texto não vazio: por que a conferência ficou `unverifiable`, como a diferença de corte, timing ou escopo ainda não reconciliada, a fonte inacessível ou que não conhece o assunto, ou o canal duvidoso (v4.34). Obrigatória quando há `external_truth` e o verdict é `unverifiable` |
 | `divergence` | Texto não vazio: a diferença achada entre a entrega e o caminho independente, com o número e a unidade dentro do texto. Obrigatória quando o verdict é `diverged` |
 
@@ -601,8 +601,9 @@ Desde o v4.34, um terceiro aviso olha só o nó, não as arestas dele:
 `external_truth` não vazio e `external_relation` `self` ou `organization`. Essa fonte não refuta sozinha. Se a
 refutação se apoia em outra coisa, como o caminho independente, a `divergence` o diz e o verdict fica. Se ela se apoia
 só nessa fonte, baixe a confiança ou investigue a diferença antes de refutar. Sem `external_truth` válido, o
-`external_relation` não descreve nada e não é comparado. Sem `external_relation`, nada alerta,
-então um grafo escrito antes do v4.34 não vê nada novo. O valor fora do enum já alerta no perfil, como
+`external_relation` não descreve nada e não é comparado. Sem `external_relation`, este aviso de integridade não
+dispara; desde o v4.36, a forma pede a chave sempre que há `external_truth`, como
+`form.required.node.x_verification.external_relation`. O valor fora do enum já alerta no perfil, como
 `form.enum.node.x_verification.external_relation`, e não é comparado.
 
 A verificação de uma medida (`x_measurement`, v4.31) é o mesmo nó, com a aresta para o nó da medida: o refutador nomeado

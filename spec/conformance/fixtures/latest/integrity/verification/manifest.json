@@ -54,14 +54,14 @@
     },
     {
       "file": "valid-superseded-verification-not-judged.kg.yaml",
-      "description": "a verificação superseded sai de cena: sem aresta para a entrega, não avisa; a nova a SUPERSEDES e SUPPORTS a entrega (v4.33)",
+      "description": "a verificação superseded sai de cena: sem aresta para a entrega, não avisa; a nova a SUPERSEDES e SUPPORTS a entrega (v4.33); a nova declara a relação third_party (v4.36)",
       "valid": true,
       "codes": [],
       "warnings": []
     },
     {
       "file": "valid-verification-of-measurement.kg.yaml",
-      "description": "a verificação de uma medida: a evidence com x_verification SUPPORTS o nó com x_measurement (v4.31), que segue citando a régua no x_measured_under (v4.33)",
+      "description": "a verificação de uma medida: a evidence com x_verification SUPPORTS o nó com x_measurement (v4.31), que segue citando a régua no x_measured_under (v4.33); a verdade externa é da organização, declarada em external_relation (v4.36)",
       "valid": true,
       "codes": [],
       "warnings": []
@@ -179,10 +179,12 @@
     },
     {
       "file": "valid-diverged-without-external-relation.kg.yaml",
-      "description": "rampa: diverged sem external_relation tem o veredito de antes; a entrega já está refutada (v4.34)",
+      "description": "diverged sem external_relation: o aviso de refutação sem terceiro segue calado (rampa do v4.34), e desde o v4.36 a forma pede a relação, que é o que faz esse aviso poder disparar",
       "valid": true,
       "codes": [],
-      "warnings": []
+      "warnings": [
+        "form.required.node.x_verification.external_relation"
+      ]
     },
     {
       "file": "valid-refuted-diverged-organization-not-judged.kg.yaml",

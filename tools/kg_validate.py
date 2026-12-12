@@ -100,7 +100,7 @@ CONTRACT_SHOULD = _ROOT / "spec" / "kg-contract-v4.should.schema.json"
 # A versão do contrato que este leitor julga. Uma regra que só o leitor vê (o perfil YAML, a quebra de linha) não muda
 # os bytes dos schemas sozinha: a higiene cobra que a descrição de um deles declare "No v<versão>", e é isso que
 # move o sha256 que o gate guarda como identidade.
-CONTRACT_VERSION = "4.34"
+CONTRACT_VERSION = "4.36"
 
 
 class Yaml12BoolLoader(yaml.SafeLoader):
@@ -2348,6 +2348,12 @@ HINTS = {
                                                            "settle, such as a gap not yet reconciled (cut-off, timing "
                                                            "or scope), a source that is not reachable or not "
                                                            "knowledgeable, or a doubtful channel.",
+    # v4.36: sem external_relation, o aviso da refutação sem terceiro não dispara; com a verdade externa, pede-se o campo
+    "form.required.node.x_verification.external_relation": "Add external_relation (v4.36): with an external truth, "
+                                                           "say whose it is: third_party, organization (a source of "
+                                                           "your own organization) or self (the author of the "
+                                                           "delivery). Without it, a refutation on a source that is "
+                                                           "not a third party's goes unnoticed.",
     "form.required.node.owner": "Add owner: the role that answers for the node, never a person's name.",
     "form.required.node.x_ritual.cadence": "Give the ritual a cadence the contract judges (v4.25): reverify_every (the "
                                            "longest gap between two runs, such as P1D, which kg_validate.py --due "
@@ -2451,7 +2457,14 @@ PROFILE_HINTS = {
                                 "(the gap found) is required when the verdict is diverged. All are non-empty text. "
                                 "Since v4.34, external_relation (third_party, organization or self) says whose the "
                                 "external truth is, and unresolved_reason (non-empty text) says why the check stayed "
-                                "unverifiable; it is required with an external truth and the verdict unverifiable.",
+                                "unverifiable; it is required with an external truth and the verdict unverifiable. "
+                                "Since v4.36, external_relation is required whenever external_truth is given.",
+    # v4.35: o núcleo do item de tabela de preço, julgado só pela forma de quatro campos; o resto do perfil é livre
+    ("node", "x_price_item"): "x_price_item is an item of a price table (v4.35): price, unit_amount and flat_amount "
+                              "(also inside each item of tiers) are decimal text in quotes, in the major unit of the "
+                              "currency, such as \"0.10\" or \"1250.5\", never a bare number: YAML reads 0.10 as a "
+                              "binary float. The item has no ceiling of decimal places and is not rounded; rounding "
+                              "belongs to billing. price_currency is the ISO 4217 code in capitals, such as BRL.",
     ("edge", "x_confidence"): "x_confidence on an edge is a number from 0 to 1 (v4.11).",
     ("edge", "x_provisional"): "x_provisional on an edge is true or false (v4.11).",
     ("meta", "slug"): "slug is lowercase words joined by hyphens, like my-graph (v4.11).",
