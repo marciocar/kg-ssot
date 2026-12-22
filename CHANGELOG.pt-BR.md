@@ -10,6 +10,44 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.81.0] - 2026-12-21
+
+Sem mudança de contrato (segue v4.37) e sem mudança de veredito no validador ou no gate. O `tools/kg_ask.py`, até
+aqui uma ferramenta do repositório, passa a viajar na release completa: uma resposta curta a uma pergunta sobre os
+grafos, citando o nó. Esta release declara `class: feature` com o escopo `kg_ask --rare-terms --vectors
+--local-rerank --index-vectors --fetch-cross-encoder` (`contract_changed: false`,
+`verdicts_changed: false`). A identidade do contrato não muda, e o gate não traz dívida de catraca a aceitar. Nada do
+que já viajava muda de comportamento. **As opções híbridas ainda não foram medidas contra o critério delas:** seguem desligadas por padrão (nas perguntas
+de ajuste que ele respondeu, um processo novo por pergunta teve p95 de 6,03 s com o `--vectors` e de 9,09 s com o
+`--vectors --local-rerank`, que ocupa de 1,3 a 1,5 GB de memória), e
+a medição contra um critério registrado antes do teste cego, no repositório de trabalho, roda depois desta tag.
+
+### Adicionado
+
+- **`tools/kg_ask.py` na release completa.** Lê o corpus pelo `kg_query.py` (as mesmas regras do `--root`, mais o
+  `--with PREFIXO=PASTA`), pontua por BM25F sobre o label, o id e a narrative, e responde com o label, o selo do
+  maestro quando há, a data, o id e o grafo, ou se abstém com código de saída 1 abaixo de um piso de confiança; a
+  resposta nunca é inventada. Um cache do índice por arquivo fica em `$XDG_CACHE_HOME/kg-ssot/ask/` (ou
+  `$KG_ASK_CACHE_DIR`), e `--no-cache` o desliga. Códigos de saída: 0 respondeu, 1 sem resposta, 2 uso errado. Três
+  opções de busca, todas desligadas por padrão:
+  - `--rare-terms K` (`KG_ASK_RARE_TERMS`) pontua só os K termos de maior idf da pergunta;
+  - `--vectors` (`KG_ASK_VECTORS=1`) funde a lista léxica por fusão recíproca de posições (RRF, k = 60) com os
+    vizinhos do embedder do extra vector, com um cache de vetores por grafo e `--index-vectors` para embutir tudo
+    antes;
+  - `--local-rerank` (`KG_ASK_LOCAL_RERANK=1`) reordena as 20 primeiras com um cross-encoder local fixado
+    (`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`, ONNX qint8, revisão e sha256 fixados no código).
+  A saída padrão, o código de saída e o piso de confiança são os da ferramenta do repositório na 4.80.0; os campos
+  novos do JSON são aditivos e só aparecem com as opções; sem o extra ou os modelos, o ask responde pelo BM25F, com
+  uma linha no stderr. O cliente opcional `--rerank-socket`, de um serviço local de reordenação, também viaja, sem
+  mudança.
+- **`kg_ask.py --fetch-cross-encoder`** baixa os dois arquivos fixados do cross-encoder para `$KG_SSOT_MODEL_DIR`
+  (padrão: `.cache/kg-ssot/models` na pasta pessoal), conferindo o sha256 de cada um antes de pô-lo no lugar; uma pergunta nunca
+  baixa nada. O `kg_vector.py` não muda.
+
+**O que ele não faz:** o `kg_ask.py` não está no perfil `gate`, no pacote PyPI nem no MCP Bundle; o servidor MCP não o
+chama; a resposta e as mensagens próprias dele saem só em inglês (a mensagem do `kg_query.py` ou do `kg_vector.py` segue a
+língua do ambiente, o `KG_SSOT_LANG` ou o locale). **O macOS não é testado.**
+
 ## [4.80.0] - 2026-12-18
 
 Nenhuma mudança de contrato (segue v4.37) e nenhuma mudança de veredito do validador nem do gate. Uma ferramenta nova
@@ -18,7 +56,9 @@ com os dois formatos em `spec/index-snapshot.schema.json` e `spec/index-delta.sc
 `class: feature` com o escopo `kg_index build export delta apply recipe` (`contract_changed: false`,
 `verdicts_changed: false`). A identidade do contrato não muda, e o gate não traz dívida de catraca para aceitar. Nada
 do que já viajava muda de comportamento: o `kg_query.py` e o servidor MCP não usam o índice. **O macOS não é
-testado.**
+testado.** A ferramenta do repositório `tools/kg_ask.py` (fora da superfície da release) muda: o núcleo léxico passa
+a ser o BM25F, com uma escala de confiança nova (ver Alterado abaixo; até 2026-12-18 esta entrada estava por engano
+na 4.79.0, mas o código só chega nesta tag).
 
 ### Adicionado
 
@@ -64,17 +104,6 @@ testado.**
   O ranking BM25F não muda. O formato do cache do ask passou a `kg-ask/5` (agora guarda o texto do nó), então a 1ª
   rodada depois da atualização relê todos os grafos.
 
-## [4.79.0] - 2026-12-17
-
-Nenhuma mudança de contrato (segue v4.37) e nenhuma mudança de veredito do validador nem do gate. O servidor MCP de
-referência (`tools/kg_mcp.py`) deixa de fora os mesmos caminhos que o `kg_query.py --root`, e o `--read-only` não
-grava nada no armazém. Esta release declara `class: feature` com o escopo `kg_mcp --exclude --no-default-excludes`,
-`kg_mcp --read-only`, `kg_store open_store read_only` e `packaging mcpb include_vendor_and_fixtures`
-(`contract_changed: false`, `verdicts_changed: false`). A identidade do contrato não muda, e o gate não traz dívida
-de catraca para aceitar. **Uma mudança de comportamento para quem usa o servidor MCP:** se você guarda grafos seus sob
-`vendor/`, `fixtures/` ou `docs/materials/`, suba o servidor com `--no-default-excludes` (no MCP Bundle, ligue
-**Include vendor and fixtures**).
-
 ### Alterado
 
 - **Mudança de comportamento no `tools/kg_ask.py` (ferramenta do repositório, fora da superfície da release, consumida
@@ -100,6 +129,19 @@ de catraca para aceitar. **Uma mudança de comportamento para quem usa o servido
   piso, o nó certo é o 1º em 10 de 40 e fica entre os 3 em 11 de 40 (com equivalentes), contra 4 e 4 antes. **Um corte
   calibrado na escala antiga (por exemplo, 0,65) precisa ser recalibrado.** O `score` de uma alternativa passa a ser o
   escore que ordena.
+
+## [4.79.0] - 2026-12-17
+
+Nenhuma mudança de contrato (segue v4.37) e nenhuma mudança de veredito do validador nem do gate. O servidor MCP de
+referência (`tools/kg_mcp.py`) deixa de fora os mesmos caminhos que o `kg_query.py --root`, e o `--read-only` não
+grava nada no armazém. Esta release declara `class: feature` com o escopo `kg_mcp --exclude --no-default-excludes`,
+`kg_mcp --read-only`, `kg_store open_store read_only` e `packaging mcpb include_vendor_and_fixtures`
+(`contract_changed: false`, `verdicts_changed: false`). A identidade do contrato não muda, e o gate não traz dívida
+de catraca para aceitar. **Uma mudança de comportamento para quem usa o servidor MCP:** se você guarda grafos seus sob
+`vendor/`, `fixtures/` ou `docs/materials/`, suba o servidor com `--no-default-excludes` (no MCP Bundle, ligue
+**Include vendor and fixtures**).
+
+### Alterado
 
 - **Mudança de comportamento no servidor MCP de referência (`tools/kg_mcp.py`): ele passa a deixar de fora os mesmos
   caminhos que o `kg_query.py --root`.** O servidor recebe `--exclude GLOB` (repetível) e `--no-default-excludes`, com

@@ -466,6 +466,19 @@ the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
 
+From `kg-ssot-v4.80.0` to `kg-ssot-v4.81.0`, nothing is required for the gate: the contract (v4.37), its identity and
+the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. What you gain is a
+new tool in the full release, `tools/kg_ask.py`: a short answer to a question about your graphs, citing the node, or
+an abstention with exit code 1 when nothing matches well enough (manual, chapter 5). Its hybrid options
+(`--vectors`, `--local-rerank`) are off by default and not measured yet against their criterion (in the
+tuning set, on the questions it answered, a p95 of 6.03 s with `--vectors` and 9.09 s with `--vectors --local-rerank`, a
+new process per question); they need the `vector` extra, and
+`kg_ask.py --fetch-cross-encoder` brings the pinned cross-encoder. Its cache goes to `$XDG_CACHE_HOME/kg-ssot/ask/`,
+never to your repository. macOS is not tested. It is not in the `gate` profile, so a vendor with `--profile gate` does
+not bring it. In the `gate` profile, `ADOPTING.md`, `spec/release.json` and the table
+`spec/kg-contract-identities.json` (which gains the tag 4.81.0 on the 4.37 identity) change, and the vendor brings no new file; the full release gains `tools/kg_ask.py`. Bring the release with
+`python3 -I -B vendor/kg-ssot/tools/kg_vendor.py update --tag kg-ssot-v4.81.0 --source https://github.com/marciocar/kg-ssot`.
+
 From `kg-ssot-v4.79.0` to `kg-ssot-v4.80.0`, nothing is required for the gate: the contract (v4.37), its identity and
 the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. What you gain is a
 new tool in the full release, `tools/kg_index.py`: a derived, read-only SQLite index of your graphs, with `build`,

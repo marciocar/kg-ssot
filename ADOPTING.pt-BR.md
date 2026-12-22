@@ -1,4 +1,4 @@
-<!-- translation-of: ADOPTING.md sha256:257dc596d1325664 -->
+<!-- translation-of: ADOPTING.md sha256:6605df1a0b4c6dda -->
 
 # Adotar o contrato KG-SSOT
 
@@ -467,6 +467,20 @@ SHOULD entram com `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update`; um q
 conserte ou registre,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "os grafos .kg.json entraram no gate: dívida
 que já existia"`. Para deixar um arquivo de fora de propósito, use `--exclude GLOB`.
+
+Da `kg-ssot-v4.80.0` para a `kg-ssot-v4.81.0`, nada é obrigatório para o gate: o contrato (v4.37), a identidade dele e
+os vereditos são os mesmos, o gate não imprime aviso novo e não há dívida de catraca a aceitar. O que você ganha é uma
+ferramenta nova na release completa, o `tools/kg_ask.py`: uma resposta curta a uma pergunta sobre os seus grafos,
+citando o nó, ou uma abstenção com código de saída 1 quando nada casa bem o bastante (manual, capítulo 5). As opções
+híbridas dele (`--vectors`, `--local-rerank`) ficam desligadas por padrão e ainda não foram medidas contra o critério
+delas (nas perguntas de ajuste que ele respondeu, p95 de 6,03 s com o `--vectors` e de 9,09 s com o
+`--vectors --local-rerank`, um processo novo por pergunta); elas pedem o extra
+`vector`, e o `kg_ask.py --fetch-cross-encoder` traz o cross-encoder fixado. O cache dele vai para
+`$XDG_CACHE_HOME/kg-ssot/ask/`, nunca para o seu repositório. O macOS não é testado. Ele não está no perfil `gate`, e
+então um vendor com `--profile gate` não o traz. No perfil `gate` mudam o `ADOPTING.md`, o `spec/release.json` e a
+tabela `spec/kg-contract-identities.json` (que ganha a tag 4.81.0 na identidade 4.37), e o vendor não traz arquivo novo; a release completa ganha o `tools/kg_ask.py`. Traga a
+release com
+`python3 -I -B vendor/kg-ssot/tools/kg_vendor.py update --tag kg-ssot-v4.81.0 --source https://github.com/marciocar/kg-ssot`.
 
 Da `kg-ssot-v4.79.0` para a `kg-ssot-v4.80.0`, nada é obrigatório para o gate: o contrato (v4.37), a identidade dele e
 os vereditos são os mesmos, o gate não imprime aviso novo, e não há dívida de catraca para aceitar. O que você ganha é

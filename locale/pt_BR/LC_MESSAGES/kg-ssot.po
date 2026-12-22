@@ -4589,6 +4589,46 @@ msgid "--from and --status belong to pins"
 msgstr "o --from e o --status são do pins"
 
 #: tools/kg_refs.py
+msgid "--drift belongs to pins"
+msgstr "o --drift é do pins"
+
+#: tools/kg_refs.py
+msgid "pins: also what moved in each cited node since the base of the citation (the pinned commit, or the last one up to the verified_at of who cites): the review date of its graph and the new edges arriving at it; the output is kg-ssot.refs/2, and the rc does not change"
+msgstr "pins: também o que andou em cada nó citado desde a base da citação (o commit fixado, ou o último até o verified_at de quem cita): a data de revisão do grafo dele e as arestas novas que chegam a ele; a saída é kg-ssot.refs/2, e o rc não muda"
+
+#: tools/kg_refs.py
+msgid "pinned at {commit}"
+msgstr "fixado em {commit}"
+
+#: tools/kg_refs.py
+msgid "by verified_at {day}, at {commit}"
+msgstr "pelo verified_at {day}, em {commit}"
+
+#: tools/kg_refs.py
+msgid "review moved: {before} → {after}"
+msgstr "revisão movida: {before} → {after}"
+
+#: tools/kg_refs.py
+msgid "(the node is in another graph)"
+msgstr "(o nó está noutro grafo)"
+
+#: tools/kg_refs.py
+msgid "delivered: {type} from {file}#{id}"
+msgstr "entregue: {type} de {file}#{id}"
+
+#: tools/kg_refs.py
+msgid "drift: listing {shown} of {n}, by --from"
+msgstr "drift: listando {shown} de {n}, pelo --from"
+
+#: tools/kg_refs.py
+msgid "drift since the base of each citation: {n} citation(s), {checked} checked, {moved} with the review date moved, {delivered} with a new edge arriving"
+msgstr "o que andou desde a base de cada citação: {n} citação(ões), {checked} conferida(s), {moved} com a data de revisão movida, {delivered} com aresta nova chegando"
+
+#: tools/kg_refs.py
+msgid "drift not checked: {names}"
+msgstr "drift sem conferir: {names}"
+
+#: tools/kg_refs.py
 msgid "--ignore and --known name the same repository: choose one"
 msgstr "o --ignore e o --known citam o mesmo repositório: escolha um"
 
