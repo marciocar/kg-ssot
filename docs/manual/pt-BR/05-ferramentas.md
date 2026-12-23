@@ -1,4 +1,4 @@
-<!-- translation-of: docs/manual/05-tools.md sha256:8ee0b20705daa4e3 -->
+<!-- translation-of: docs/manual/05-tools.md sha256:0d7ff5bc6efb51d0 -->
 # 5. Ferramentas
 
 [English](../05-tools.md) | **Português (Brasil)**
@@ -1046,6 +1046,13 @@ quando respondeu, `1` quando a pergunta não tem termo, nenhum nó casa ou o mel
 errado ou no `--fetch-cross-encoder` que falhou (com `--format json`, também `{"error": "..."}` no stdout). Um cache do índice por arquivo fica em
 `$XDG_CACHE_HOME/kg-ssot/ask/` (padrão: `.cache` na pasta pessoal; ou `$KG_ASK_CACHE_DIR`), e o `--no-cache` o desliga; a resposta é
 a mesma com ou sem ele.
+
+A palavra da pergunta que nenhum nó tem no label, no id ou na narrative baixa a confiança, mesmo quando o nó devolvido é o
+certo: ela pesa no maior escore possível e nunca casa. Esses são os únicos campos em que ela busca, então a palavra
+ainda pode existir em outro campo. O JSON lista essas palavras em `unmatched_terms`, na forma normalizada de `terms` e só
+quando há alguma, com ou sem resposta; o formato human ganha a linha `not found in any node's label, id or narrative:`.
+Com o `--rare-terms`, só entram as palavras que pontuam. A confiança e o código de saída não mudam, porque essa palavra
+também é sinal de que os grafos não têm a resposta.
 
 Três opções de busca, todas desligadas por padrão. O `--vectors` e o `--local-rerank` mudam qual nó responde, mas não o
 código de saída: o piso é julgado no primeiro nó da lista léxica. O `--rare-terms` muda a própria lista léxica e, com

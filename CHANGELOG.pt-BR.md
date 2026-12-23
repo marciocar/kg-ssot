@@ -10,6 +10,39 @@ Esta é a tradução; a fonte é o [CHANGELOG.md](CHANGELOG.md) em inglês. As r
 
 ## [Unreleased]
 
+## [4.82.0] - 2026-12-23
+
+Sem mudança de contrato (segue v4.37) e sem mudança de veredito no validador ou no gate. Uma release já pode ser conferida por
+assinatura SSH, e duas ferramentas passam a dizer o que
+antes calavam: o `kg_vendor.py update`, que não conferiu a release, e o `kg_ask.py`, quais palavras da pergunta não achou. Esta
+release declara `class: feature` com o escopo `kg_vendor update --verify-ssh-signature --signer --manifest --signature`,
+`kg_release_verify`, `kg_ask unmatched_terms` e `kg_vendor update check attestation_status`
+(`contract_changed: false`, `verdicts_changed: false`). A identidade do contrato não muda, e o gate não traz dívida de
+catraca a aceitar.
+
+### Adicionado
+
+- **`kg_vendor.py update --verify-ssh-signature SIGNERS --signer NOME`**, uma segunda prova de origem ao lado da atestação do GitHub,
+  para a release assinada sem o GitHub Actions: o mesmo manifesto da release, assinado com uma chave SSH. Ela prova quem
+  aprovou exatamente esses arquivos, e não que o CI rodou. SIGNERS é um arquivo `allowed_signers` seu: o que estiver dentro do vendor,
+  da fonte local ou do kit é recusado. O carimbo a registra em `signature`, com a impressão da chave. Passar de uma prova à
+  outra é sempre explícito, e com esta opção uma tag mais antiga que o vendor é recusada. **Esta release é assinada assim
+  e não tem atestação do GitHub**: os passos da primeira subida estão no manual, capítulo 6.
+- **`tools/kg_release_verify.py`**, um arquivo só, sem dependência além de Python, git e `ssh-keygen`, confere uma release assinada
+  antes de rodar qualquer coisa dela. Um repositório com o kit anterior à 4.82.0 o copia por um PR revisado.
+- **O `kg_vendor.py update` diz quando não conferiu a atestação.** Trazer uma tag da 4.47.0 em diante sem
+  `--verify-attestation` avisa no stderr, com o comando que confere; o código de saída não muda, e o
+  `--no-verify-attestation` cala o aviso. O carimbo guarda o motivo no campo novo `attestation_status` (`not-checked` ou `waived`), e o `check` o mostra. Os kits anteriores leem o carimbo novo
+  sem mudança. Um `--attestation-repo` malformado agora para o update (código de saída 2) mesmo quando nada seria conferido.
+- O `kg_ask.py` lista em `unmatched_terms` as palavras da pergunta que nenhum nó tem no label, no id ou na narrative,
+  e o formato human ganha uma linha com elas. Essa palavra baixa a confiança mesmo quando o nó devolvido é o certo; a confiança e o código de saída
+  continuam como eram.
+
+### Corrigido
+
+- O `kg_conformance.py` agora passa com o pacote instalado dentro de um repositório git que não o rastreia, como o `.venv` de
+  um projeto: 7 casos de `latest/` falhavam ali com um `integrity.dangling-external` falso.
+
 ## [4.81.0] - 2026-12-21
 
 Sem mudança de contrato (segue v4.37) e sem mudança de veredito no validador ou no gate. O `tools/kg_ask.py`, até

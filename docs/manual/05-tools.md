@@ -1061,6 +1061,13 @@ and `2` on a usage error or a failed `--fetch-cross-encoder` (with `--format jso
 `$XDG_CACHE_HOME/kg-ssot/ask/` (default: `.cache` in the home folder; or `$KG_ASK_CACHE_DIR`), and `--no-cache` turns it off; the
 answer is the same with or without it.
 
+A question word that no node has in its label, id or narrative lowers the confidence, even when the node returned is the
+right one: it weighs in the highest score possible and never matches. Those are the only fields it searches, so the
+word may still exist in another field. The JSON lists those words in `unmatched_terms`, in the normalized form of `terms`
+and only when there are any, with or without an answer; the human format adds the line
+`not found in any node's label, id or narrative:`. With `--rare-terms`, only the words that score are listed. The
+confidence and the exit code do not change, because such a word is also a sign that the graphs do not hold the answer.
+
 Three retrieval options, all off by default. `--vectors` and `--local-rerank` change which node answers but not the
 exit code: the floor is judged on the first node of the lexical list. `--rare-terms` changes the lexical list itself,
 and with it the confidence scale and the exit code of a question with more than K terms.

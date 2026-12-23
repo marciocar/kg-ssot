@@ -76,6 +76,14 @@ como antes. A candidata é o nó com um termo raro, e a confiança usa a soma do
 confiança muda na pergunta com mais de K termos. Quando os raros não são todos os termos, o JSON ganha "rare_terms"
 (aditivo).
 
+Termo sem correspondência: a palavra da pergunta que nenhum nó lido tem no label, no id ou na narrative (os campos em
+que o ask busca; ela pode existir em outro campo) pesa no divisor da confiança com o maior idf e nunca pontua, então baixa a
+confiança mesmo quando o nó devolvido é o certo. O JSON a lista em "unmatched_terms" (aditivo, só quando há alguma, na
+forma normalizada de "terms", com ou sem resposta) e o formato human ganha uma linha; com --rare-terms, só entram as
+palavras que pontuam. A confiança e o rc não mudam: com o piso de hoje, tirar o termo do divisor, ou limitar o peso dele,
+fez o ask responder mais perguntas que o corpus não responde; com o piso reescolhido, fez perder acerto (a bancada
+ask-unmatched-1223 do repositório de trabalho).
+
 Vizinhos por embedding (opcional): com --vectors, ou KG_ASK_VECTORS=1, a lista léxica (os 100 primeiros) se funde por
 RRF (k = 60) com os 100 nós de maior cosseno no embedder do extra vector (o do kg_vector, paraphrase-multilingual-
 MiniLM, modelo em $KG_SSOT_MODEL_DIR ou em .cache/kg-ssot/models na pasta pessoal). O texto embutido é o text do
@@ -964,16 +972,16 @@ def _env_on(name):
 
 
 def retrieve(question, sources, use_cache=True, rare_k=RARE_K):
-    """O léxico: {terms, intent, used (os termos que pontuam), entries, spans, ranked}. ranked são as linhas de rank
-    sobre os termos raros."""
+    """O léxico: {terms, intent, used (os termos que pontuam), unmatched (os de used sem correspondência), entries, spans,
+    ranked}. ranked são as linhas de rank sobre os termos raros."""
     terms, intent = parse_question(question)
-    out = {"terms": terms, "intent": intent, "used": [], "entries": [], "spans": [], "ranked": []}
+    out = {"terms": terms, "intent": intent, "used": [], "unmatched": [], "entries": [], "spans": [], "ranked": []}
     if not terms:
         return out
     entries, spans = _load(sources, use_cache)
     stats = Stats(entries, terms)
     used = rare_terms(terms, stats, rare_k)
-    out.update(used=used, entries=entries, spans=spans, ranked=rank(entries, used, intent, stats))
+    out.update(used=used, unmatched=[t for t in used if not stats.df[t]], entries=entries, spans=spans, ranked=rank(entries, used, intent, stats))
     return out
 
 
@@ -1047,6 +1055,8 @@ def _ask_bm25f(question, sources, limit, use_cache, rare_k=RARE_K):
         return res, 1, [], ctx
     if ctx["used"] != terms:  # campo novo só quando os termos raros não são todos: a saída curta fica a de antes
         res["rare_terms"] = ctx["used"]
+    if ctx["unmatched"]:
+        res["unmatched_terms"] = ctx["unmatched"]
     if not ranked:
         res["message"] = "no node matches the question"
         return res, 1, ranked, ctx
@@ -1060,10 +1070,11 @@ def _ask_bm25f(question, sources, limit, use_cache, rare_k=RARE_K):
 
 
 def human(res):
+    gone = ["not found in any node's label, id or narrative: " + ", ".join(res["unmatched_terms"])] if res.get("unmatched_terms") else []
     if not res["node_id"]:
-        return "{msg} (terms: {t})".format(msg=res.get("message", "no node matches the question"),
-                                          t=", ".join(res["terms"]))
-    lines = [res["answer"], "confidence {c}".format(c=res["confidence"])]
+        return "\n".join(["{msg} (terms: {t})".format(msg=res.get("message", "no node matches the question"),
+                                                      t=", ".join(res["terms"]))] + gone)
+    lines = [res["answer"], "confidence {c}".format(c=res["confidence"])] + gone
     if res["alternatives"]:
         lines.append("Also:")
         lines += ["  - {id} ({g}, {d}): {l}".format(id=a["node_id"], g=a["graph"], d=a["date"] or "no date",

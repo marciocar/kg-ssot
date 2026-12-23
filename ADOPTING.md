@@ -371,7 +371,11 @@ The PR that changes the tag does three things:
 From 4.47.0 on, add `--verify-attestation` to the update to refuse a tree that does not match the manifest the release
 attested; it needs `gh` and the network ([manual, chapter 6](docs/manual/06-adoption-and-ci.md)). In a sandbox where
 the user cache (`.cache` in the home directory) is read-only, run it with `XDG_CACHE_HOME` pointing to a writable directory, since `gh` writes the Sigstore
-trust root there; if the data directory (`.local/share`) is read-only too, point `XDG_DATA_HOME` to a writable directory as well (seen in an adopter in 2026-11). The verification stays whole. When the Sigstore verifier of `gh` does not start, the update says so instead of reporting a failed release.
+trust root there; if the data directory (`.local/share`) is read-only too, point `XDG_DATA_HOME` to a writable directory as well (seen in an adopter in 2026-11). The verification stays whole. Since 4.82.0, an update that brings such a tag in unverified says so on stderr, unless you pass `--no-verify-attestation`; the stamp and `check` show it. When the Sigstore verifier of `gh` does not start, the update says so instead of reporting a failed release.
+
+The 4.82.0 has no attestation: its owner signed the manifest with an SSH key. If your stamp records an attestation, a plain update
+to it is refused, and that is right: follow "A release signed with an SSH key" in the
+[manual, chapter 6](docs/manual/06-adoption-and-ci.md), and never `--no-verify-attestation` as a shortcut.
 
 A new SHOULD warning raises the debt by design. The contract's ramps (SHOULD today, MUST later) arrive this way, as a
 measured commitment.
@@ -465,6 +469,16 @@ MUST without SHOULD debt are recorded by `python3 -I -B vendor/kg-ssot/tools/kg_
 the debt or fails MUST, fix it or record it,
 `python3 -I -B vendor/kg-ssot/tools/kg_gate.py --update --accept-regression "the .kg.json graphs entered the gate: debt
 that already existed"`. To keep a file out on purpose, use `--exclude GLOB`.
+
+From `kg-ssot-v4.81.0` to `kg-ssot-v4.82.0`, nothing is required for the gate: the contract (v4.37), its identity and
+the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. What you gain: once this kit is
+in your repository, an update that brings in a tag from 4.47.0 on without verifying its attestation says so on stderr, with the
+command that verifies it (`--no-verify-attestation` silences it), and the stamp keeps the reason in `attestation_status` (manual,
+chapter 6). A plain update to 4.82.0 run from the kit in your repository still runs the old one: it verifies nothing and does not say so. In the full release, `kg_ask.py` lists in `unmatched_terms` the
+question words that no node has in its label, id or narrative (manual, chapter 5). The vendor brings one new file, `tools/kg_release_verify.py`. In the `gate`
+profile, that file is new, and `ADOPTING.md`, `spec/release.json`, `tools/kg_vendor.py`, `locale/` and the table `spec/kg-contract-identities.json`
+(which gains the tag 4.82.0 on the 4.37 identity) change. This release is signed with an SSH key and has no GitHub
+attestation: bring it with the steps in the manual, chapter 6, "A release signed with an SSH key".
 
 From `kg-ssot-v4.80.0` to `kg-ssot-v4.81.0`, nothing is required for the gate: the contract (v4.37), its identity and
 the verdicts are the same, the gate prints no new notice, and there is no ratchet debt to accept. What you gain is a

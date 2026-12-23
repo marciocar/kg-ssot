@@ -10,6 +10,40 @@ Releases before 4.16.0 are described in [ADOPTING.md](ADOPTING.md).
 
 ## [Unreleased]
 
+## [4.82.0] - 2026-12-23
+
+No contract change (it stays v4.37) and no verdict change for the validator or the gate. A release can now be verified by an
+SSH signature, and two tools now say what they used to
+leave out: `kg_vendor.py update`, that it did not verify the release, and `kg_ask.py`, which question words it did not find. This
+release declares `class: feature` with the scope `kg_vendor update --verify-ssh-signature --signer --manifest --signature`,
+`kg_release_verify`, `kg_ask unmatched_terms` and `kg_vendor update check attestation_status`
+(`contract_changed: false`, `verdicts_changed: false`). The contract identity does not change, and the gate brings no
+ratchet debt to accept.
+
+### Added
+
+- **`kg_vendor.py update --verify-ssh-signature SIGNERS --signer NAME`**, a second proof of origin next to the GitHub attestation,
+  for a release signed without GitHub Actions: the same manifest of the release, signed with an SSH key. It proves who
+  approved these exact files, not that CI ran. SIGNERS is an `allowed_signers` file of yours: one inside the vendor, the local source
+  or the kit is refused. The stamp records it in `signature`, with the fingerprint of the key. Going from one proof to
+  the other is always explicit, and a tag older than the vendor is refused under this option. **This release is signed this way
+  and has no GitHub attestation**: the steps of the first update are in the manual, chapter 6.
+- **`tools/kg_release_verify.py`**, one file with no dependency besides Python, git and `ssh-keygen`, verifies a signed release
+  before anything in it runs. A repository whose kit is older than 4.82.0 copies it in through a reviewed pull request.
+- **`kg_vendor.py update` says when it did not verify the attestation.** Bringing in a tag from 4.47.0 on without
+  `--verify-attestation` prints a notice on stderr with the command that verifies it; the return code does not change, and
+  `--no-verify-attestation` silences it. The stamp keeps the reason in the new field `attestation_status` (`not-checked` or `waived`), and `check` shows it. Earlier
+  kits read the new stamp unchanged. A malformed `--attestation-repo` now stops the update (exit code 2) even when nothing
+  would be verified.
+- `kg_ask.py` lists in `unmatched_terms` the question words that no node has in its label, id or narrative, and
+  the human format adds a line with them. Such a word lowers the confidence even when the node returned is the right one; the confidence and the exit
+  code stay as they were.
+
+### Fixed
+
+- `kg_conformance.py` now passes when the package is installed inside a git repository that does not track it, such as a
+  project's `.venv`: 7 cases of `latest/` failed there with a false `integrity.dangling-external`.
+
 ## [4.81.0] - 2026-12-21
 
 No contract change (it stays v4.37) and no verdict change for the validator or the gate. `tools/kg_ask.py`, until now
